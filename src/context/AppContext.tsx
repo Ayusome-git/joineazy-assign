@@ -1,0 +1,325 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import { SEEDED_USERS } from '../data/seedData';
+import {
+  createAssignmentApi,
+  deleteAssignmentApi,
+  fetchAppData,
+  getStoredTheme,
+  getStoredUserId,
+  resetDemoDataApi,
+  setStoredTheme,
+  setStoredUserId,
+  submitAssignmentApi,
+  updateAssignmentApi,
+} from '../services/storage';
+import type {
+  Assignment,
+  AssignmentFormValues,
+  Submission,
+  Theme,
+  User,
+} from '../types';
+
+export interface ToastMessage {
+  id: number;
+  message: string;
+  type: 'success' | 'error';
+}
+
+interface AppContextValue {
+  currentUser: User | null;
+  assignments: Assignment[];
+  submissions: Submission[];
+  isLoading: boolean;
+  isMutating: boolean;
+  error: string | null;
+  theme: Theme;
+  toast: ToastMessage | null;
+  login: (userId: string) => void;
+  logout: () => void;
+  toggleTheme: () => void;
+  clearError: () => void;
+  dismissToast: () => void;
+  retryLoad: () => Promise<void>;
+  createAssignment: (values: AssignmentFormValues) => Promise<void>;
+  updateAssignment: (assignmentId: string, values: AssignmentFormValues) => Promise<void>;
+  deleteAssignment: (assignmentId: string) => Promise<void>;
+  submitAssignment: (assignmentId: string) => Promise<void>;
+  resetDemoData: () => Promise<void>;
+}
+
+const AppContext = createContext<AppContextValue | undefined>(undefined);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
+    const storedId = getStoredUserId();
+    if (!storedId) return null;
+    return SEEDED_USERS.find((u) => u.id === storedId) ?? null;
+  });
+
+  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMutating, setIsMutating] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [theme, setTheme] = useState<Theme>(() => getStoredTheme());
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  const showToast = useCallback((message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ id: Date.now(), message, type });
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => {
+      setToast(null);
+    }, 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    setStoredTheme(theme);
+  }, [theme]);
+
+  const loadData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await fetchAppData();
+      setAssignments(data.assignments);
+      setSubmissions(data.submissions);
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Unable to load assignments. Please try again.';
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const login = useCallback((userId: string) => {
+    const user = SEEDED_USERS.find((u) => u.id === userId) ?? null;
+    setCurrentUser(user);
+    setStoredUserId(user ? user.id : null);
+    setError(null);
+  }, []);
+
+  const logout = useCallback(() => {
+    setCurrentUser(null);
+    setStoredUserId(null);
+    setError(null);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
+  const createAssignment = useCallback(
+    async (values: AssignmentFormValues) => {
+      if (!currentUser || currentUser.role !== 'admin') {
+        throw new Error('Only professors can create assignments.');
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const { data } = await createAssignmentApi(values, currentUser.id);
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        showToast('Assignment created successfully.');
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not create the assignment. Please try again.';
+        setError(msg);
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [currentUser, showToast]
+  );
+
+  const updateAssignment = useCallback(
+    async (assignmentId: string, values: AssignmentFormValues) => {
+      if (!currentUser || currentUser.role !== 'admin') {
+        throw new Error('Only professors can edit assignments.');
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const { data } = await updateAssignmentApi(assignmentId, values, currentUser.id);
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        showToast('Assignment updated.');
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not save your changes. Please try again.';
+        setError(msg);
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [currentUser, showToast]
+  );
+
+  const deleteAssignment = useCallback(
+    async (assignmentId: string) => {
+      if (!currentUser || currentUser.role !== 'admin') {
+        throw new Error('Only professors can delete assignments.');
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const data = await deleteAssignmentApi(assignmentId, currentUser.id);
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        showToast('Assignment deleted.');
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not delete the assignment. Please try again.';
+        setError(msg);
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [currentUser, showToast]
+  );
+
+  const submitAssignment = useCallback(
+    async (assignmentId: string) => {
+      if (!currentUser || currentUser.role !== 'student') {
+        throw new Error('Only students can submit assignments.');
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const data = await submitAssignmentApi(assignmentId, currentUser.id);
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        showToast('Assignment marked as submitted.');
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not record your submission. Please try again.';
+        setError(msg);
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [currentUser, showToast]
+  );
+
+  const resetDemoData = useCallback(async () => {
+    setIsMutating(true);
+    setError(null);
+    try {
+      const data = await resetDemoDataApi();
+      setAssignments(data.assignments);
+      setSubmissions(data.submissions);
+      showToast('Demo data restored.');
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Unable to reset demo data.';
+      setError(msg);
+      showToast(msg, 'error');
+    } finally {
+      setIsMutating(false);
+    }
+  }, [showToast]);
+
+  const value = useMemo<AppContextValue>(
+    () => ({
+      currentUser,
+      assignments,
+      submissions,
+      isLoading,
+      isMutating,
+      error,
+      theme,
+      toast,
+      login,
+      logout,
+      toggleTheme,
+      clearError,
+      dismissToast,
+      retryLoad: loadData,
+      createAssignment,
+      updateAssignment,
+      deleteAssignment,
+      submitAssignment,
+      resetDemoData,
+    }),
+    [
+      currentUser,
+      assignments,
+      submissions,
+      isLoading,
+      isMutating,
+      error,
+      theme,
+      toast,
+      login,
+      logout,
+      toggleTheme,
+      clearError,
+      dismissToast,
+      loadData,
+      createAssignment,
+      updateAssignment,
+      deleteAssignment,
+      submitAssignment,
+      resetDemoData,
+    ]
+  );
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) {
+    throw new Error('useApp must be used within an AppProvider');
+  }
+  return ctx;
+}
