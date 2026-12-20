@@ -1,15 +1,30 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { BarChart3, CheckSquare, FileText, Plus, Users } from 'lucide-react';
 import { AdminAssignmentCard } from '../components/assignments/AdminAssignmentCard';
+import { AssignmentFormModal } from '../components/assignments/AssignmentFormModal';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { useApp } from '../context/AppContext';
+import type { Assignment, AssignmentFormValues } from '../types';
 import {
   calculateAssignmentCompletion,
   getAssignmentsForAdmin,
 } from '../utils/assignmentUtils';
 
 export function AdminDashboard() {
-  const { currentUser, assignments, submissions } = useApp();
+  const {
+    currentUser,
+    assignments,
+    submissions,
+    isMutating,
+    createAssignment,
+    updateAssignment,
+    deleteAssignment,
+  } = useApp();
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAssignment, setEditingAssignment] = useState<Assignment | null>(null);
+  const [deletingAssignment, setDeletingAssignment] = useState<Assignment | null>(null);
 
   const adminAssignments = useMemo(() => {
     if (!currentUser) return [];
@@ -48,6 +63,34 @@ export function AdminDashboard() {
 
   if (!currentUser) return null;
 
+  const handleOpenCreate = () => {
+    setEditingAssignment(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (assignment: Assignment) => {
+    setEditingAssignment(assignment);
+    setIsFormOpen(true);
+  };
+
+  const handleFormSubmit = async (values: AssignmentFormValues) => {
+    if (editingAssignment) {
+      await updateAssignment(editingAssignment.id, values);
+    } else {
+      await createAssignment(values);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingAssignment) return;
+    try {
+      await deleteAssignment(deletingAssignment.id);
+      setDeletingAssignment(null);
+    } catch {
+      // Handled via context error/toast
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
@@ -63,7 +106,7 @@ export function AdminDashboard() {
 
         <button
           type="button"
-          onClick={() => {}}
+          onClick={handleOpenCreate}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -120,6 +163,16 @@ export function AdminDashboard() {
           <EmptyState
             title="No assignments created"
             description="You haven't created any assignments yet."
+            action={
+              <button
+                type="button"
+                onClick={handleOpenCreate}
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-medium text-white cursor-pointer"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Create your first assignment
+              </button>
+            }
           />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -129,13 +182,42 @@ export function AdminDashboard() {
                 assignment={assignment}
                 submissions={submissions}
                 onViewSubmissions={() => {}}
-                onEdit={() => {}}
-                onDelete={() => {}}
+                onEdit={handleOpenEdit}
+                onDelete={setDeletingAssignment}
               />
             ))}
           </div>
         )}
       </section>
+
+      {/* Create / Edit Modal */}
+      <AssignmentFormModal
+        isOpen={isFormOpen}
+        initialAssignment={editingAssignment}
+        isBusy={isMutating}
+        onSubmit={handleFormSubmit}
+        onClose={() => {
+          setIsFormOpen(false);
+          setEditingAssignment(null);
+        }}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(deletingAssignment)}
+        title="Delete assignment?"
+        description={
+          deletingAssignment
+            ? `Are you sure you want to delete "${deletingAssignment.title}"? This will permanently remove the assignment and all associated student submission status data.`
+            : ''
+        }
+        confirmLabel="Delete Assignment"
+        cancelLabel="Cancel"
+        variant="danger"
+        isBusy={isMutating}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setDeletingAssignment(null)}
+      />
     </div>
   );
 }
