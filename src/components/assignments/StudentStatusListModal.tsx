@@ -58,7 +58,7 @@ export function StudentStatusListModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50"
       onClick={onClose}
     >
       <div
@@ -66,7 +66,7 @@ export function StudentStatusListModal({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl"
+        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 px-6 py-4">
           <div className="space-y-1">
@@ -98,14 +98,14 @@ export function StudentStatusListModal({
               <span className="font-medium text-slate-700 dark:text-slate-300">
                 {submittedCount} of {totalAssigned} students submitted
               </span>
-              <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+              <span className="font-semibold text-blue-600 dark:text-blue-400">
                 {percentage}%
               </span>
             </div>
             <ProgressBar
               percentage={percentage}
               label={`Completion: ${percentage}%`}
-              tone={percentage === 100 ? 'emerald' : 'indigo'}
+              tone={percentage === 100 ? 'green' : 'blue'}
             />
           </div>
 

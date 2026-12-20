@@ -141,7 +141,7 @@ export function AssignmentFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50"
       onClick={() => {
         if (!isBusy) onClose();
       }}
@@ -151,7 +151,7 @@ export function AssignmentFormModal({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl"
+        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
       >
         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-6 py-4">
           <h2
@@ -177,7 +177,7 @@ export function AssignmentFormModal({
               htmlFor="assign-title"
               className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1"
             >
-              Title <span className="text-rose-500">*</span>
+              Title <span className="text-red-500">*</span>
             </label>
             <input
               id="assign-title"
@@ -190,10 +190,10 @@ export function AssignmentFormModal({
               aria-invalid={Boolean(errors.title)}
               aria-describedby={errors.title ? 'assign-title-error' : undefined}
               placeholder="e.g., React State Management Lab"
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
             {errors.title && (
-              <p id="assign-title-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              <p id="assign-title-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.title}
               </p>
             )}
@@ -204,7 +204,7 @@ export function AssignmentFormModal({
               htmlFor="assign-desc"
               className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1"
             >
-              Description <span className="text-rose-500">*</span>
+              Description <span className="text-red-500">*</span>
             </label>
             <textarea
               id="assign-desc"
@@ -217,10 +217,10 @@ export function AssignmentFormModal({
               aria-invalid={Boolean(errors.description)}
               aria-describedby={errors.description ? 'assign-desc-error' : undefined}
               placeholder="Provide clear instructions and deliverables..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
             {errors.description && (
-              <p id="assign-desc-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+              <p id="assign-desc-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
                 {errors.description}
               </p>
             )}
@@ -232,7 +232,7 @@ export function AssignmentFormModal({
                 htmlFor="assign-due"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1"
               >
-                Due Date <span className="text-rose-500">*</span>
+                Due Date <span className="text-red-500">*</span>
               </label>
               <input
                 id="assign-due"
@@ -244,10 +244,10 @@ export function AssignmentFormModal({
                 }}
                 aria-invalid={Boolean(errors.dueDate)}
                 aria-describedby={errors.dueDate ? 'assign-due-error' : undefined}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
               {errors.dueDate && (
-                <p id="assign-due-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                <p id="assign-due-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
                   {errors.dueDate}
                 </p>
               )}
@@ -258,7 +258,7 @@ export function AssignmentFormModal({
                 htmlFor="assign-link"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1"
               >
-                Drive Submission Link <span className="text-rose-500">*</span>
+                Drive Submission Link <span className="text-red-500">*</span>
               </label>
               <input
                 id="assign-link"
@@ -271,10 +271,10 @@ export function AssignmentFormModal({
                 aria-invalid={Boolean(errors.driveLink)}
                 aria-describedby={errors.driveLink ? 'assign-link-error' : undefined}
                 placeholder="https://drive.google.com/..."
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/20"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
               />
               {errors.driveLink && (
-                <p id="assign-link-error" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                <p id="assign-link-error" className="mt-1 text-xs text-red-600 dark:text-red-400">
                   {errors.driveLink}
                 </p>
               )}
@@ -291,7 +291,7 @@ export function AssignmentFormModal({
               <label
                 className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium cursor-pointer transition-colors ${
                   values.audience === 'all'
-                    ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+                    ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
                     : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -308,7 +308,7 @@ export function AssignmentFormModal({
                     }));
                     setErrors((prev) => ({ ...prev, assignedStudentIds: undefined }));
                   }}
-                  className="accent-indigo-600"
+                  className="accent-blue-600"
                 />
                 All Students ({STUDENT_USERS.length})
               </label>
@@ -316,7 +316,7 @@ export function AssignmentFormModal({
               <label
                 className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium cursor-pointer transition-colors ${
                   values.audience === 'selected'
-                    ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300'
+                    ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300'
                     : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -331,7 +331,7 @@ export function AssignmentFormModal({
                       audience: 'selected',
                     }))
                   }
-                  className="accent-indigo-600"
+                  className="accent-blue-600"
                 />
                 Selected Students
               </label>
@@ -350,7 +350,7 @@ export function AssignmentFormModal({
                           assignedStudentIds: [...ALL_STUDENT_IDS],
                         }))
                       }
-                      className="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                     >
                       Select all
                     </button>
@@ -379,7 +379,7 @@ export function AssignmentFormModal({
                             type="checkbox"
                             checked={checked}
                             onChange={() => handleToggleStudent(student.id)}
-                            className="h-4 w-4 rounded accent-indigo-600"
+                            className="h-4 w-4 rounded accent-blue-600"
                           />
                           <span className="font-medium text-slate-800 dark:text-slate-200">
                             {student.name}
@@ -396,7 +396,7 @@ export function AssignmentFormModal({
             )}
 
             {errors.assignedStudentIds && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">
+              <p className="text-xs text-red-600 dark:text-red-400">
                 {errors.assignedStudentIds}
               </p>
             )}
@@ -414,7 +414,7 @@ export function AssignmentFormModal({
             <button
               type="submit"
               disabled={isBusy}
-              className="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-medium text-white shadow-xs disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-xs disabled:opacity-60 cursor-pointer"
             >
               {isBusy
                 ? 'Saving...'

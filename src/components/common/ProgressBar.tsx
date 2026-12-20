@@ -1,19 +1,19 @@
 interface ProgressBarProps {
   percentage: number;
   label?: string;
-  tone?: 'indigo' | 'emerald';
+  tone?: 'blue' | 'green';
 }
 
 export function ProgressBar({
   percentage,
   label = 'Completion progress',
-  tone = 'indigo',
+  tone = 'blue',
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(percentage)));
   const fillClass =
-    clamped === 100 || tone === 'emerald'
-      ? 'bg-emerald-600 dark:bg-emerald-500'
-      : 'bg-indigo-600 dark:bg-indigo-500';
+    clamped === 100 || tone === 'green'
+      ? 'bg-green-600 dark:bg-green-500'
+      : 'bg-blue-600 dark:bg-blue-500';
 
   return (
     <div

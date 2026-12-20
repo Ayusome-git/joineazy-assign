@@ -58,7 +58,7 @@ export function AdminAssignmentCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Open Drive link for ${assignment.title} in a new tab`}
-            className="inline-flex items-center gap-1 font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="inline-flex items-center gap-1 font-medium text-blue-600 dark:text-blue-400 hover:underline"
           >
             <span>Drive Link</span>
             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -70,14 +70,14 @@ export function AdminAssignmentCard({
             <span className="font-medium text-slate-700 dark:text-slate-300">
               {submittedCount} / {totalAssigned} students submitted
             </span>
-            <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+            <span className="font-semibold text-blue-600 dark:text-blue-400">
               {percentage}%
             </span>
           </div>
           <ProgressBar
             percentage={percentage}
             label={`${assignment.title} completion: ${percentage}%`}
-            tone={percentage === 100 ? 'emerald' : 'indigo'}
+            tone={percentage === 100 ? 'green' : 'blue'}
           />
         </div>
       </div>
@@ -86,7 +86,7 @@ export function AdminAssignmentCard({
         <button
           type="button"
           onClick={() => onViewSubmissions(assignment)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
         >
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           View submissions
@@ -97,7 +97,7 @@ export function AdminAssignmentCard({
             type="button"
             onClick={() => onEdit(assignment)}
             aria-label={`Edit ${assignment.title}`}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
           >
             <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit</span>
@@ -107,7 +107,7 @@ export function AdminAssignmentCard({
             type="button"
             onClick={() => onDelete(assignment)}
             aria-label={`Delete ${assignment.title}`}
-            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-red-200 dark:border-red-900/70 bg-red-50/70 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/60 px-2.5 py-1.5 text-xs font-medium text-red-700 dark:text-red-300 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Delete</span>

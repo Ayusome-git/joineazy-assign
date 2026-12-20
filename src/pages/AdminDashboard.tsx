@@ -166,7 +166,7 @@ export function AdminDashboard() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Create Assignment
@@ -178,7 +178,7 @@ export function AdminDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Created</span>
-            <FileText className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <FileText className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {stats.totalAssignments}
@@ -188,7 +188,7 @@ export function AdminDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Assigned Slots</span>
-            <Users className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <Users className="h-4 w-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {stats.totalAssignedSlots}
@@ -198,9 +198,9 @@ export function AdminDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Submissions</span>
-            <CheckSquare className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <CheckSquare className="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
+          <p className="mt-2 text-2xl font-semibold text-green-700 dark:text-green-400">
             {stats.totalSubmitted}
           </p>
         </div>
@@ -208,9 +208,9 @@ export function AdminDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Avg Completion</span>
-            <BarChart3 className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <BarChart3 className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
+          <p className="mt-2 text-2xl font-semibold text-blue-600 dark:text-blue-400">
             {stats.averageCompletion}%
           </p>
         </div>
@@ -240,7 +240,7 @@ export function AdminDashboard() {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-medium text-white cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-medium text-white cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Create your first assignment

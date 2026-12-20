@@ -105,7 +105,7 @@ export function StudentDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Total</span>
-            <ClipboardList className="h-4 w-4 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <ClipboardList className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           </div>
           <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
             {progress.total}
@@ -115,9 +115,9 @@ export function StudentDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Submitted</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-emerald-700 dark:text-emerald-400">
+          <p className="mt-2 text-2xl font-semibold text-green-700 dark:text-green-400">
             {progress.submitted}
           </p>
         </div>
@@ -135,9 +135,9 @@ export function StudentDashboard() {
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-xs font-medium uppercase tracking-wider">Overdue</span>
-            <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 text-red-600 dark:text-red-400" aria-hidden="true" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-rose-700 dark:text-rose-400">
+          <p className="mt-2 text-2xl font-semibold text-red-700 dark:text-red-400">
             {progress.overdue}
           </p>
         </div>
@@ -157,7 +157,7 @@ export function StudentDashboard() {
               {progress.submitted} of {progress.total} assignments submitted
             </p>
           </div>
-          <span className="text-lg font-semibold text-indigo-600 dark:text-indigo-400">
+          <span className="text-lg font-semibold text-blue-600 dark:text-blue-400">
             {progress.percentage}%
           </span>
         </div>

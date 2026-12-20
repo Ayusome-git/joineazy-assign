@@ -16,7 +16,7 @@ const STATUS_CONFIG: Record<
   submitted: {
     label: 'Submitted',
     classes:
-      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/70',
+      'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/50 dark:text-green-300 dark:border-green-800/70',
     Icon: CheckCircle2,
   },
   pending: {
@@ -28,7 +28,7 @@ const STATUS_CONFIG: Record<
   overdue: {
     label: 'Overdue',
     classes:
-      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/70',
+      'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/70',
     Icon: AlertCircle,
   },
 };
