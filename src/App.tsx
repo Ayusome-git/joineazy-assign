@@ -1,3 +1,4 @@
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { LoadingState } from './components/common/LoadingState';
 import { AppLayout } from './components/layout/AppLayout';
 import { AppProvider, useApp } from './context/AppContext';
@@ -27,9 +28,11 @@ function AppContent() {
 
 export function App() {
   return (
-    <AppProvider>
-      <AppContent />
-    </AppProvider>
+    <ErrorBoundary>
+      <AppProvider>
+        <AppContent />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }
 
