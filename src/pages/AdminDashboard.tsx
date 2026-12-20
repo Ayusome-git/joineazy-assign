@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BarChart3, CheckSquare, FileText, Plus, Users } from 'lucide-react';
 import { AdminAssignmentCard } from '../components/assignments/AdminAssignmentCard';
 import { AssignmentFormModal } from '../components/assignments/AssignmentFormModal';
+import { StudentStatusListModal } from '../components/assignments/StudentStatusListModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { useApp } from '../context/AppContext';
@@ -25,6 +26,7 @@ export function AdminDashboard() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingAssignment, setEditingAssignment] = useState<Assignment | null>(null);
   const [deletingAssignment, setDeletingAssignment] = useState<Assignment | null>(null);
+  const [reviewingAssignment, setReviewingAssignment] = useState<Assignment | null>(null);
 
   const adminAssignments = useMemo(() => {
     if (!currentUser) return [];
@@ -181,7 +183,7 @@ export function AdminDashboard() {
                 key={assignment.id}
                 assignment={assignment}
                 submissions={submissions}
-                onViewSubmissions={() => {}}
+                onViewSubmissions={setReviewingAssignment}
                 onEdit={handleOpenEdit}
                 onDelete={setDeletingAssignment}
               />
@@ -217,6 +219,13 @@ export function AdminDashboard() {
         isBusy={isMutating}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeletingAssignment(null)}
+      />
+
+      {/* Student Submission Review Modal */}
+      <StudentStatusListModal
+        assignment={reviewingAssignment}
+        submissions={submissions}
+        onClose={() => setReviewingAssignment(null)}
       />
     </div>
   );
