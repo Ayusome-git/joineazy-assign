@@ -1,16 +1,39 @@
 import { useMemo, useState } from 'react';
-import { BarChart3, CheckSquare, FileText, Plus, Users } from 'lucide-react';
+import { BarChart3, CheckSquare, FileText, Plus, SearchX, Users } from 'lucide-react';
 import { AdminAssignmentCard } from '../components/assignments/AdminAssignmentCard';
 import { AssignmentFormModal } from '../components/assignments/AssignmentFormModal';
+import {
+  FilterControls,
+  type FilterOption,
+} from '../components/assignments/FilterControls';
 import { StudentStatusListModal } from '../components/assignments/StudentStatusListModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { useApp } from '../context/AppContext';
-import type { Assignment, AssignmentFormValues } from '../types';
+import type {
+  AdminFilterStatus,
+  AdminSortOption,
+  Assignment,
+  AssignmentFormValues,
+} from '../types';
 import {
   calculateAssignmentCompletion,
   getAssignmentsForAdmin,
 } from '../utils/assignmentUtils';
+import { compareDueDates } from '../utils/dateUtils';
+
+const ADMIN_FILTER_OPTIONS: FilterOption<AdminFilterStatus>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'in-progress', label: 'In Progress' },
+  { value: 'completed', label: 'Completed (100%)' },
+];
+
+const ADMIN_SORT_OPTIONS: FilterOption<AdminSortOption>[] = [
+  { value: 'due-asc', label: 'Due date: earliest first' },
+  { value: 'due-desc', label: 'Due date: latest first' },
+  { value: 'title-asc', label: 'Title: A to Z' },
+  { value: 'completion-desc', label: 'Completion: highest first' },
+];
 
 export function AdminDashboard() {
   const {
@@ -27,11 +50,45 @@ export function AdminDashboard() {
   const [editingAssignment, setEditingAssignment] = useState<Assignment | null>(null);
   const [deletingAssignment, setDeletingAssignment] = useState<Assignment | null>(null);
   const [reviewingAssignment, setReviewingAssignment] = useState<Assignment | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<AdminFilterStatus>('all');
+  const [sort, setSort] = useState<AdminSortOption>('due-asc');
 
   const adminAssignments = useMemo(() => {
     if (!currentUser) return [];
     return getAssignmentsForAdmin(assignments, currentUser.id);
   }, [assignments, currentUser]);
+
+  const filteredAssignments = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    const filtered = adminAssignments.filter((assignment) => {
+      if (query) {
+        const matchesTitle = assignment.title.toLowerCase().includes(query);
+        const matchesDesc = assignment.description.toLowerCase().includes(query);
+        if (!matchesTitle && !matchesDesc) return false;
+      }
+
+      if (filter !== 'all') {
+        const { percentage } = calculateAssignmentCompletion(assignment, submissions);
+        if (filter === 'completed' && percentage < 100) return false;
+        if (filter === 'in-progress' && percentage === 100) return false;
+      }
+
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sort === 'due-asc') return compareDueDates(a.dueDate, b.dueDate);
+      if (sort === 'due-desc') return compareDueDates(b.dueDate, a.dueDate);
+      if (sort === 'completion-desc') {
+        const pctA = calculateAssignmentCompletion(a, submissions).percentage;
+        const pctB = calculateAssignmentCompletion(b, submissions).percentage;
+        return pctB - pctA;
+      }
+      return a.title.localeCompare(b.title);
+    });
+  }, [adminAssignments, submissions, search, filter, sort]);
 
   const stats = useMemo(() => {
     const totalAssignments = adminAssignments.length;
@@ -161,6 +218,20 @@ export function AdminDashboard() {
 
       {/* Admin Assignment Cards */}
       <section aria-label="Created assignments" className="space-y-4">
+        {adminAssignments.length > 0 && (
+          <FilterControls
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search your assignments..."
+            filter={filter}
+            onFilterChange={setFilter}
+            filterOptions={ADMIN_FILTER_OPTIONS}
+            sort={sort}
+            onSortChange={setSort}
+            sortOptions={ADMIN_SORT_OPTIONS}
+          />
+        )}
+
         {adminAssignments.length === 0 ? (
           <EmptyState
             title="No assignments created"
@@ -176,9 +247,27 @@ export function AdminDashboard() {
               </button>
             }
           />
+        ) : filteredAssignments.length === 0 ? (
+          <EmptyState
+            icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
+            title="No matching assignments"
+            description="No assignments match your search or selected filter."
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setFilter('all');
+                }}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                Clear filters
+              </button>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {adminAssignments.map((assignment) => (
+            {filteredAssignments.map((assignment) => (
               <AdminAssignmentCard
                 key={assignment.id}
                 assignment={assignment}

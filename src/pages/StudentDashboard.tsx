@@ -1,26 +1,83 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, ClipboardList, Clock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ClipboardList, Clock, SearchX } from 'lucide-react';
+import {
+  FilterControls,
+  type FilterOption,
+} from '../components/assignments/FilterControls';
 import { StudentAssignmentCard } from '../components/assignments/StudentAssignmentCard';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { useApp } from '../context/AppContext';
-import type { Assignment } from '../types';
+import type {
+  Assignment,
+  StudentFilterStatus,
+  StudentSortOption,
+} from '../types';
 import {
   calculateStudentProgress,
   getAssignmentsForStudent,
   getStudentSubmission,
+  getStudentSubmissionStatus,
 } from '../utils/assignmentUtils';
+import { compareDueDates, getDisplayStatus } from '../utils/dateUtils';
+
+const STUDENT_FILTER_OPTIONS: FilterOption<StudentFilterStatus>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'overdue', label: 'Overdue' },
+  { value: 'submitted', label: 'Submitted' },
+];
+
+const STUDENT_SORT_OPTIONS: FilterOption<StudentSortOption>[] = [
+  { value: 'due-asc', label: 'Due date: earliest first' },
+  { value: 'due-desc', label: 'Due date: latest first' },
+  { value: 'title-asc', label: 'Title: A to Z' },
+];
 
 export function StudentDashboard() {
   const { currentUser, assignments, submissions, submitAssignment, isMutating } = useApp();
   const [pendingSubmitAssignment, setPendingSubmitAssignment] =
     useState<Assignment | null>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<StudentFilterStatus>('all');
+  const [sort, setSort] = useState<StudentSortOption>('due-asc');
 
   const studentAssignments = useMemo(() => {
     if (!currentUser) return [];
     return getAssignmentsForStudent(assignments, currentUser.id);
   }, [assignments, currentUser]);
+
+  const filteredAssignments = useMemo(() => {
+    if (!currentUser) return [];
+    const query = search.trim().toLowerCase();
+
+    const filtered = studentAssignments.filter((assignment) => {
+      if (query) {
+        const matchesTitle = assignment.title.toLowerCase().includes(query);
+        const matchesDesc = assignment.description.toLowerCase().includes(query);
+        if (!matchesTitle && !matchesDesc) return false;
+      }
+
+      if (filter !== 'all') {
+        const rawStatus = getStudentSubmissionStatus(
+          submissions,
+          assignment.id,
+          currentUser.id
+        );
+        const displayStatus = getDisplayStatus(assignment.dueDate, rawStatus);
+        if (displayStatus !== filter) return false;
+      }
+
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sort === 'due-asc') return compareDueDates(a.dueDate, b.dueDate);
+      if (sort === 'due-desc') return compareDueDates(b.dueDate, a.dueDate);
+      return a.title.localeCompare(b.title);
+    });
+  }, [studentAssignments, submissions, currentUser, search, filter, sort]);
 
   const progress = useMemo(() => {
     if (!currentUser) {
@@ -117,18 +174,51 @@ export function StudentDashboard() {
             Assigned Work
           </h2>
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Showing {studentAssignments.length} assignment{studentAssignments.length === 1 ? '' : 's'}
+            Showing {filteredAssignments.length} of {studentAssignments.length} assignment
+            {studentAssignments.length === 1 ? '' : 's'}
           </span>
         </div>
+
+        {studentAssignments.length > 0 && (
+          <FilterControls
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search by title or description..."
+            filter={filter}
+            onFilterChange={setFilter}
+            filterOptions={STUDENT_FILTER_OPTIONS}
+            sort={sort}
+            onSortChange={setSort}
+            sortOptions={STUDENT_SORT_OPTIONS}
+          />
+        )}
 
         {studentAssignments.length === 0 ? (
           <EmptyState
             title="No assignments yet"
             description="No assignments have been assigned to you yet."
           />
+        ) : filteredAssignments.length === 0 ? (
+          <EmptyState
+            icon={<SearchX className="h-6 w-6" aria-hidden="true" />}
+            title="No matching assignments"
+            description="No assignments match your search or selected filter."
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setFilter('all');
+                }}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+              >
+                Clear filters
+              </button>
+            }
+          />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {studentAssignments.map((assignment) => (
+            {filteredAssignments.map((assignment) => (
               <StudentAssignmentCard
                 key={assignment.id}
                 assignment={assignment}
