@@ -35,9 +35,13 @@ export function AdminAssignmentCard({
     <article className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-all duration-150 hover:shadow-md hover:border-slate-300 dark:hover:border-slate-700">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+          <button
+            type="button"
+            onClick={() => onViewSubmissions(assignment)}
+            className="text-left text-base font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-600 dark:hover:text-blue-400 leading-snug transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded"
+          >
             {assignment.title}
-          </h3>
+          </button>
           <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-300 shrink-0">
             <Users className="h-3.5 w-3.5" aria-hidden="true" />
             {totalAssigned} student{totalAssigned === 1 ? '' : 's'}
