@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpenCheck, GraduationCap, ShieldCheck, CheckCircle2, UserPlus } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { UserRole } from '../types';
@@ -7,6 +8,7 @@ import { ThemeToggle } from '../components/common/ThemeToggle';
 
 export function LoginPage() {
   const { login, students, admins, registerStudent, isMutating } = useApp();
+  const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
   const [selectedUserId, setSelectedUserId] = useState<string>(students[0]?.id ?? '');
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -25,6 +27,7 @@ export function LoginPage() {
     e.preventDefault();
     if (activeUser) {
       login(activeUser.id);
+      navigate(activeUser.role === 'admin' ? '/admin' : '/student', { replace: true });
     }
   };
 
@@ -32,7 +35,7 @@ export function LoginPage() {
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
       <header className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+          <div className="h-9 w-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -68,11 +71,10 @@ export function LoginPage() {
               role="tab"
               aria-selected={selectedRole === 'student'}
               onClick={() => handleRoleChange('student')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                selectedRole === 'student'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${selectedRole === 'student'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
             >
               <GraduationCap className="h-4 w-4" aria-hidden="true" />
               Student
@@ -82,11 +84,10 @@ export function LoginPage() {
               role="tab"
               aria-selected={selectedRole === 'admin'}
               onClick={() => handleRoleChange('admin')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
-                selectedRole === 'admin'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${selectedRole === 'admin'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
               Professor
@@ -104,11 +105,10 @@ export function LoginPage() {
                   return (
                     <label
                       key={user.id}
-                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all duration-150 ${
-                        isSelected
-                          ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40 dark:border-blue-500'
-                          : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
-                      }`}
+                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all duration-150 ${isSelected
+                        ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 dark:border-indigo-500'
+                        : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900'
+                        }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <input
@@ -120,11 +120,10 @@ export function LoginPage() {
                           className="sr-only"
                         />
                         <div
-                          className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
-                            isSelected
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                          }`}
+                          className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${isSelected
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            }`}
                         >
                           {user.name
                             .split(' ')
@@ -144,7 +143,7 @@ export function LoginPage() {
                       </div>
                       {isSelected && (
                         <CheckCircle2
-                          className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0"
+                          className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0"
                           aria-hidden="true"
                         />
                       )}
@@ -156,7 +155,7 @@ export function LoginPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-medium text-sm py-2.5 px-4 shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-medium text-sm py-2.5 px-4 shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 cursor-pointer"
             >
               Continue as {activeUser?.name}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

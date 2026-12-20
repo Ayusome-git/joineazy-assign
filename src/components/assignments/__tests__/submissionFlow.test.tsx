@@ -5,6 +5,7 @@ import App from '../../../App';
 describe('Two-step student submission confirmation flow', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.history.replaceState({}, '', '/');
   });
 
   it('requires confirming the dialog before marking an assignment submitted', async () => {

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BookOpenCheck,
@@ -60,17 +61,14 @@ export function AppLayout({ children }: AppLayoutProps) {
         </div>
 
         <nav aria-label="Primary navigation" className="space-y-1">
-          <a
-            href="#dashboard"
-            onClick={(e) => {
-              e.preventDefault();
-              setMobileMenuOpen(false);
-            }}
+          <Link
+            to={isAdmin ? '/admin' : '/student'}
+            onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 px-3 py-2.5 text-sm font-medium text-blue-700 dark:text-blue-300"
           >
             <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
             <span>{isAdmin ? 'Manage Assignments' : 'My Assignments'}</span>
-          </a>
+          </Link>
         </nav>
       </div>
 
