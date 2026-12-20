@@ -1,5 +1,5 @@
 import { Calendar, CheckCircle2, ExternalLink, UserCheck } from 'lucide-react';
-import { SEEDED_USERS } from '../../data/seedData';
+import { useApp } from '../../context/AppContext';
 import type { Assignment, Submission } from '../../types';
 import { formatDueDate, formatTimestamp, getDisplayStatus } from '../../utils/dateUtils';
 import { StatusBadge } from '../common/StatusBadge';
@@ -15,13 +15,14 @@ export function StudentAssignmentCard({
   submission,
   onRequestSubmit,
 }: StudentAssignmentCardProps) {
+  const { users } = useApp();
   const rawStatus = submission?.status ?? 'not-submitted';
   const displayStatus = getDisplayStatus(assignment.dueDate, rawStatus);
   const isSubmitted = displayStatus === 'submitted';
   const isOverdue = displayStatus === 'overdue';
 
   const professorName =
-    SEEDED_USERS.find((u) => u.id === assignment.createdBy)?.name ?? 'Professor';
+    users.find((u) => u.id === assignment.createdBy)?.name ?? 'Professor';
 
   return (
     <article

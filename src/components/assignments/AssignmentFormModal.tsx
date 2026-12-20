@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
-import { ALL_STUDENT_IDS, STUDENT_USERS } from '../../data/seedData';
+import { useApp } from '../../context/AppContext';
 import type { Assignment, AssignmentFormValues } from '../../types';
 import { getOffsetDateString } from '../../utils/dateUtils';
 
@@ -29,7 +29,10 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
-function getInitialValues(assignment: Assignment | null): AssignmentFormValues {
+function getInitialValues(
+  assignment: Assignment | null,
+  allStudentIds: string[]
+): AssignmentFormValues {
   if (!assignment) {
     return {
       title: '',
@@ -37,13 +40,14 @@ function getInitialValues(assignment: Assignment | null): AssignmentFormValues {
       dueDate: getOffsetDateString(7),
       driveLink: '',
       audience: 'all',
-      assignedStudentIds: [...ALL_STUDENT_IDS],
+      assignedStudentIds: [...allStudentIds],
     };
   }
 
   const isAll =
-    ALL_STUDENT_IDS.every((id) => assignment.assignedStudentIds.includes(id)) &&
-    assignment.assignedStudentIds.length === ALL_STUDENT_IDS.length;
+    allStudentIds.length > 0 &&
+    allStudentIds.every((id) => assignment.assignedStudentIds.includes(id)) &&
+    assignment.assignedStudentIds.length === allStudentIds.length;
 
   return {
     title: assignment.title,
@@ -62,18 +66,20 @@ export function AssignmentFormModal({
   onSubmit,
   onClose,
 }: AssignmentFormModalProps) {
+  const { students } = useApp();
+  const allStudentIds = useMemo(() => students.map((s) => s.id), [students]);
   const titleId = useId();
   const [values, setValues] = useState<AssignmentFormValues>(() =>
-    getInitialValues(initialAssignment)
+    getInitialValues(initialAssignment, allStudentIds)
   );
   const [errors, setErrors] = useState<FormErrors>({});
 
   useEffect(() => {
     if (isOpen) {
-      setValues(getInitialValues(initialAssignment));
+      setValues(getInitialValues(initialAssignment, allStudentIds));
       setErrors({});
     }
-  }, [isOpen, initialAssignment]);
+  }, [isOpen, initialAssignment, allStudentIds]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -304,13 +310,13 @@ export function AssignmentFormModal({
                     setValues((prev) => ({
                       ...prev,
                       audience: 'all',
-                      assignedStudentIds: [...ALL_STUDENT_IDS],
+                      assignedStudentIds: [...allStudentIds],
                     }));
                     setErrors((prev) => ({ ...prev, assignedStudentIds: undefined }));
                   }}
                   className="accent-blue-600"
                 />
-                All Students ({STUDENT_USERS.length})
+                All Students ({students.length})
               </label>
 
               <label
@@ -347,7 +353,7 @@ export function AssignmentFormModal({
                       onClick={() =>
                         setValues((prev) => ({
                           ...prev,
-                          assignedStudentIds: [...ALL_STUDENT_IDS],
+                          assignedStudentIds: [...allStudentIds],
                         }))
                       }
                       className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
@@ -367,7 +373,7 @@ export function AssignmentFormModal({
                 </div>
 
                 <div className="space-y-1.5">
-                  {STUDENT_USERS.map((student) => {
+                  {students.map((student) => {
                     const checked = values.assignedStudentIds.includes(student.id);
                     return (
                       <label

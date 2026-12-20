@@ -1,13 +1,15 @@
-import { ALL_STUDENT_IDS, createInitialSeedData } from '../data/seedData';
+import { createInitialSeedData, SEEDED_USERS } from '../data/seedData';
 import type {
   AppData,
   Assignment,
   AssignmentFormValues,
   Submission,
   Theme,
+  User,
 } from '../types';
 
 const DATA_STORAGE_KEY = 'joineazy_assign_data_v1';
+const USERS_STORAGE_KEY = 'joineazy_assign_users_v1';
 const USER_STORAGE_KEY = 'joineazy_assign_user_v1';
 const THEME_STORAGE_KEY = 'joineazy_assign_theme_v1';
 
@@ -55,6 +57,83 @@ export function saveAppDataSync(data: AppData): void {
   } catch {
     throw new Error('We could not save your changes to local storage. Please try again.');
   }
+}
+
+function isValidUsersList(value: unknown): value is User[] {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        typeof (item as User).id === 'string' &&
+        typeof (item as User).name === 'string' &&
+        typeof (item as User).email === 'string' &&
+        ((item as User).role === 'admin' || (item as User).role === 'student')
+    )
+  );
+}
+
+export function loadUsersSync(): User[] {
+  try {
+    const raw = window.localStorage.getItem(USERS_STORAGE_KEY);
+    if (!raw) {
+      const seed = [...SEEDED_USERS];
+      saveUsersSync(seed);
+      return seed;
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!isValidUsersList(parsed)) {
+      const seed = [...SEEDED_USERS];
+      saveUsersSync(seed);
+      return seed;
+    }
+    return parsed;
+  } catch {
+    return [...SEEDED_USERS];
+  }
+}
+
+export function saveUsersSync(users: User[]): void {
+  try {
+    window.localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+  } catch {
+    throw new Error('We could not save the user list to local storage. Please try again.');
+  }
+}
+
+export async function registerStudentApi(
+  name: string,
+  email: string
+): Promise<{ users: User[]; created: User }> {
+  await delay();
+  const trimmedName = name.trim();
+  const trimmedEmail = email.trim().toLowerCase();
+
+  if (!trimmedName) {
+    throw new Error('Student name is required.');
+  }
+  if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+
+  const users = loadUsersSync();
+  const duplicate = users.some((u) => u.email.toLowerCase() === trimmedEmail);
+  if (duplicate) {
+    throw new Error('An account with this email is already registered.');
+  }
+
+  const created: User = {
+    id: `student-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: trimmedName,
+    email: trimmedEmail,
+    role: 'student',
+  };
+
+  const nextUsers = [...users, created];
+  saveUsersSync(nextUsers);
+  return { users: nextUsers, created };
 }
 
 export function getStoredUserId(): string | null {
@@ -105,7 +184,9 @@ export async function fetchAppData(): Promise<AppData> {
 
 function resolveTargetStudentIds(values: AssignmentFormValues): string[] {
   if (values.audience === 'all') {
-    return [...ALL_STUDENT_IDS];
+    return loadUsersSync()
+      .filter((u) => u.role === 'student')
+      .map((u) => u.id);
   }
   return Array.from(new Set(values.assignedStudentIds));
 }
@@ -266,9 +347,11 @@ export async function submitAssignmentApi(
   return nextData;
 }
 
-export async function resetDemoDataApi(): Promise<AppData> {
+export async function resetDemoDataApi(): Promise<{ data: AppData; users: User[] }> {
   await delay();
   const seed = createInitialSeedData();
+  const seedUsers = [...SEEDED_USERS];
   saveAppDataSync(seed);
-  return seed;
+  saveUsersSync(seedUsers);
+  return { data: seed, users: seedUsers };
 }

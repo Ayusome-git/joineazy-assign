@@ -1,6 +1,6 @@
 import { useEffect, useId } from 'react';
 import { Calendar, X } from 'lucide-react';
-import { SEEDED_USERS } from '../../data/seedData';
+import { useApp } from '../../context/AppContext';
 import type { Assignment, Submission } from '../../types';
 import {
   calculateAssignmentCompletion,
@@ -25,6 +25,7 @@ export function StudentStatusListModal({
   submissions,
   onClose,
 }: StudentStatusListModalProps) {
+  const { users } = useApp();
   const titleId = useId();
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function StudentStatusListModal({
     calculateAssignmentCompletion(assignment, submissions);
 
   const studentRows = assignment.assignedStudentIds.map((studentId) => {
-    const user = SEEDED_USERS.find((u) => u.id === studentId);
+    const user = users.find((u) => u.id === studentId);
     const submission = getStudentSubmission(submissions, assignment.id, studentId);
     const rawStatus = submission?.status ?? 'not-submitted';
     const displayStatus = getDisplayStatus(assignment.dueDate, rawStatus);

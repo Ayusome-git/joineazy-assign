@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { BarChart3, CheckSquare, FileText, Plus, SearchX, Users } from 'lucide-react';
+import { BarChart3, CheckSquare, FileText, Plus, SearchX, UserPlus, Users } from 'lucide-react';
 import { AdminAssignmentCard } from '../components/assignments/AdminAssignmentCard';
 import { AssignmentFormModal } from '../components/assignments/AssignmentFormModal';
 import {
@@ -9,6 +9,7 @@ import {
 import { StudentStatusListModal } from '../components/assignments/StudentStatusListModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
+import { RegisterStudentModal } from '../components/common/RegisterStudentModal';
 import { useApp } from '../context/AppContext';
 import type {
   AdminFilterStatus,
@@ -44,9 +45,11 @@ export function AdminDashboard() {
     createAssignment,
     updateAssignment,
     deleteAssignment,
+    registerStudent,
   } = useApp();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isRegisterStudentOpen, setIsRegisterStudentOpen] = useState(false);
   const [editingAssignment, setEditingAssignment] = useState<Assignment | null>(null);
   const [deletingAssignment, setDeletingAssignment] = useState<Assignment | null>(null);
   const [reviewingAssignment, setReviewingAssignment] = useState<Assignment | null>(null);
@@ -163,14 +166,25 @@ export function AdminDashboard() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer shrink-0"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Create Assignment
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsRegisterStudentOpen(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+          >
+            <UserPlus className="h-4 w-4" aria-hidden="true" />
+            Register Student
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Create Assignment
+          </button>
+        </div>
       </div>
 
       {/* Admin Statistics */}
@@ -315,6 +329,14 @@ export function AdminDashboard() {
         assignment={reviewingAssignment}
         submissions={submissions}
         onClose={() => setReviewingAssignment(null)}
+      />
+
+      {/* Register Student Modal */}
+      <RegisterStudentModal
+        isOpen={isRegisterStudentOpen}
+        isBusy={isMutating}
+        onRegister={registerStudent}
+        onClose={() => setIsRegisterStudentOpen(false)}
       />
     </div>
   );

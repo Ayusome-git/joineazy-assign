@@ -1,23 +1,24 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpenCheck, GraduationCap, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { ADMIN_USERS, STUDENT_USERS } from '../data/seedData';
+import { ArrowRight, BookOpenCheck, GraduationCap, ShieldCheck, CheckCircle2, UserPlus } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type { UserRole } from '../types';
+import { RegisterStudentModal } from '../components/common/RegisterStudentModal';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 
 export function LoginPage() {
-  const { login } = useApp();
+  const { login, students, admins, registerStudent, isMutating } = useApp();
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [selectedUserId, setSelectedUserId] = useState<string>(STUDENT_USERS[0].id);
+  const [selectedUserId, setSelectedUserId] = useState<string>(students[0]?.id ?? '');
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
-  const visibleUsers = selectedRole === 'student' ? STUDENT_USERS : ADMIN_USERS;
+  const visibleUsers = selectedRole === 'student' ? students : admins;
   const activeUser =
     visibleUsers.find((u) => u.id === selectedUserId) ?? visibleUsers[0];
 
   const handleRoleChange = (role: UserRole) => {
     setSelectedRole(role);
-    const list = role === 'student' ? STUDENT_USERS : ADMIN_USERS;
-    setSelectedUserId(list[0].id);
+    const list = role === 'student' ? students : admins;
+    setSelectedUserId(list[0]?.id ?? '');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -162,11 +163,35 @@ export function LoginPage() {
             </button>
           </form>
 
+          {selectedRole === 'student' && (
+            <div className="pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
+              <button
+                type="button"
+                onClick={() => setIsRegisterOpen(true)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded cursor-pointer"
+              >
+                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                Register new student
+              </button>
+            </div>
+          )}
+
           <p className="text-xs text-center text-slate-500 dark:text-slate-400">
             Mock authentication for demo evaluation — no password required.
           </p>
         </div>
       </main>
+
+      <RegisterStudentModal
+        isOpen={isRegisterOpen}
+        isBusy={isMutating}
+        onRegister={registerStudent}
+        onSuccess={(created) => {
+          setSelectedRole('student');
+          setSelectedUserId(created.id);
+        }}
+        onClose={() => setIsRegisterOpen(false)}
+      />
     </div>
   );
 }

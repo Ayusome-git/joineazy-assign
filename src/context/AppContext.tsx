@@ -7,13 +7,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { SEEDED_USERS } from '../data/seedData';
 import {
   createAssignmentApi,
   deleteAssignmentApi,
   fetchAppData,
   getStoredTheme,
   getStoredUserId,
+  loadUsersSync,
+  registerStudentApi,
   resetDemoDataApi,
   setStoredTheme,
   setStoredUserId,
@@ -36,6 +37,9 @@ export interface ToastMessage {
 
 interface AppContextValue {
   currentUser: User | null;
+  users: User[];
+  admins: User[];
+  students: User[];
   assignments: Assignment[];
   submissions: Submission[];
   isLoading: boolean;
@@ -45,6 +49,7 @@ interface AppContextValue {
   toast: ToastMessage | null;
   login: (userId: string) => void;
   logout: () => void;
+  registerStudent: (name: string, email: string) => Promise<User>;
   toggleTheme: () => void;
   clearError: () => void;
   dismissToast: () => void;
@@ -59,11 +64,16 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [users, setUsers] = useState<User[]>(() => loadUsersSync());
+
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     const storedId = getStoredUserId();
     if (!storedId) return null;
-    return SEEDED_USERS.find((u) => u.id === storedId) ?? null;
+    return loadUsersSync().find((u) => u.id === storedId) ?? null;
   });
+
+  const admins = useMemo(() => users.filter((u) => u.role === 'admin'), [users]);
+  const students = useMemo(() => users.filter((u) => u.role === 'student'), [users]);
 
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
@@ -121,12 +131,38 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void loadData();
   }, [loadData]);
 
-  const login = useCallback((userId: string) => {
-    const user = SEEDED_USERS.find((u) => u.id === userId) ?? null;
-    setCurrentUser(user);
-    setStoredUserId(user ? user.id : null);
-    setError(null);
-  }, []);
+  const login = useCallback(
+    (userId: string) => {
+      const user = users.find((u) => u.id === userId) ?? null;
+      setCurrentUser(user);
+      setStoredUserId(user ? user.id : null);
+      setError(null);
+    },
+    [users]
+  );
+
+  const registerStudent = useCallback(
+    async (name: string, email: string): Promise<User> => {
+      setIsMutating(true);
+      setError(null);
+      try {
+        const { users: nextUsers, created } = await registerStudentApi(name, email);
+        setUsers(nextUsers);
+        showToast(`${created.name} registered successfully.`);
+        return created;
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not register this student. Please try again.';
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [showToast]
+  );
 
   const logout = useCallback(() => {
     setCurrentUser(null);
@@ -254,9 +290,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsMutating(true);
     setError(null);
     try {
-      const data = await resetDemoDataApi();
+      const { data, users: seedUsers } = await resetDemoDataApi();
       setAssignments(data.assignments);
       setSubmissions(data.submissions);
+      setUsers(seedUsers);
       showToast('Demo data restored.');
     } catch (err) {
       const msg =
@@ -271,6 +308,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppContextValue>(
     () => ({
       currentUser,
+      users,
+      admins,
+      students,
       assignments,
       submissions,
       isLoading,
@@ -280,6 +320,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toast,
       login,
       logout,
+      registerStudent,
       toggleTheme,
       clearError,
       dismissToast,
@@ -292,6 +333,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       currentUser,
+      users,
+      admins,
+      students,
       assignments,
       submissions,
       isLoading,
@@ -301,6 +345,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toast,
       login,
       logout,
+      registerStudent,
       toggleTheme,
       clearError,
       dismissToast,
