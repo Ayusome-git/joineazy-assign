@@ -120,11 +120,34 @@ export function createInitialSeedData(): AppData {
 
   const submissions: Submission[] = [
     // assign-1: 3 of 5 submitted
-    { assignmentId: 'assign-1', studentId: 'student-1', status: 'submitted', submittedAt: oneDayAgoIso },
+    {
+      assignmentId: 'assign-1',
+      studentId: 'student-1',
+      status: 'submitted',
+      submittedAt: oneDayAgoIso,
+      submissionMethod: 'direct',
+      submissionFileName: 'react-hooks-aarav.zip',
+      submissionUrl: 'https://github.com/aarav-sharma/react-hooks-lab',
+      submissionNote: 'Implemented reusable modal and useFilteredAssignments hook with TypeScript generics.',
+    },
     { assignmentId: 'assign-1', studentId: 'student-2', status: 'not-submitted' },
-    { assignmentId: 'assign-1', studentId: 'student-3', status: 'submitted', submittedAt: twoDaysAgoIso },
+    {
+      assignmentId: 'assign-1',
+      studentId: 'student-3',
+      status: 'submitted',
+      submittedAt: twoDaysAgoIso,
+      submissionMethod: 'drive',
+    },
     { assignmentId: 'assign-1', studentId: 'student-4', status: 'not-submitted' },
-    { assignmentId: 'assign-1', studentId: 'student-5', status: 'submitted', submittedAt: nowIso },
+    {
+      assignmentId: 'assign-1',
+      studentId: 'student-5',
+      status: 'submitted',
+      submittedAt: nowIso,
+      submissionMethod: 'direct',
+      submissionFileName: 'neha-hooks-assignment.pdf',
+      submissionNote: 'Includes architecture diagram and hook usage summary.',
+    },
 
     // assign-2 (overdue): 2 of 5 submitted, 3 overdue
     { assignmentId: 'assign-2', studentId: 'student-1', status: 'submitted', submittedAt: twoDaysAgoIso },

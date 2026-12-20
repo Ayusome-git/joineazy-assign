@@ -4,6 +4,7 @@ import {
   FilterControls,
   type FilterOption,
 } from '../components/assignments/FilterControls';
+import { MockSubmissionModal } from '../components/assignments/MockSubmissionModal';
 import { StudentAssignmentCard } from '../components/assignments/StudentAssignmentCard';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
@@ -38,6 +39,8 @@ const STUDENT_SORT_OPTIONS: FilterOption<StudentSortOption>[] = [
 export function StudentDashboard() {
   const { currentUser, assignments, submissions, submitAssignment, isMutating } = useApp();
   const [pendingSubmitAssignment, setPendingSubmitAssignment] =
+    useState<Assignment | null>(null);
+  const [directSubmitAssignment, setDirectSubmitAssignment] =
     useState<Assignment | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StudentFilterStatus>('all');
@@ -91,7 +94,7 @@ export function StudentDashboard() {
   const handleConfirmSubmission = async () => {
     if (!pendingSubmitAssignment) return;
     try {
-      await submitAssignment(pendingSubmitAssignment.id);
+      await submitAssignment(pendingSubmitAssignment.id, { method: 'drive' });
       setPendingSubmitAssignment(null);
     } catch {
       // Error is handled via context error state and toast
@@ -228,6 +231,7 @@ export function StudentDashboard() {
                   currentUser.id
                 )}
                 onRequestSubmit={setPendingSubmitAssignment}
+                onRequestDirectSubmit={setDirectSubmitAssignment}
               />
             ))}
           </div>
@@ -249,6 +253,14 @@ export function StudentDashboard() {
         isBusy={isMutating}
         onConfirm={() => void handleConfirmSubmission()}
         onCancel={() => setPendingSubmitAssignment(null)}
+      />
+
+      {/* In-app Mock Submission Modal */}
+      <MockSubmissionModal
+        assignment={directSubmitAssignment}
+        isBusy={isMutating}
+        onSubmit={submitAssignment}
+        onClose={() => setDirectSubmitAssignment(null)}
       />
     </div>
   );

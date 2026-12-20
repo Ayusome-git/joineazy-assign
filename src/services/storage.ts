@@ -4,6 +4,7 @@ import type {
   Assignment,
   AssignmentFormValues,
   Submission,
+  SubmissionDetails,
   Theme,
   User,
 } from '../types';
@@ -311,7 +312,8 @@ export async function deleteAssignmentApi(
 
 export async function submitAssignmentApi(
   assignmentId: string,
-  studentId: string
+  studentId: string,
+  details?: SubmissionDetails
 ): Promise<AppData> {
   await delay();
   const current = loadAppDataSync();
@@ -322,6 +324,15 @@ export async function submitAssignmentApi(
   }
 
   const submittedAt = new Date().toISOString();
+  const submissionFields: Partial<Submission> = {
+    status: 'submitted',
+    submittedAt,
+    submissionMethod: details?.method ?? 'drive',
+    submissionNote: details?.note?.trim() || undefined,
+    submissionFileName: details?.fileName?.trim() || undefined,
+    submissionUrl: details?.url?.trim() || undefined,
+  };
+
   const existingIdx = current.submissions.findIndex(
     (s) => s.assignmentId === assignmentId && s.studentId === studentId
   );
@@ -329,12 +340,12 @@ export async function submitAssignmentApi(
   let nextSubmissions: Submission[];
   if (existingIdx >= 0) {
     nextSubmissions = current.submissions.map((s, idx) =>
-      idx === existingIdx ? { ...s, status: 'submitted', submittedAt } : s
+      idx === existingIdx ? { ...s, ...submissionFields } : s
     );
   } else {
     nextSubmissions = [
       ...current.submissions,
-      { assignmentId, studentId, status: 'submitted', submittedAt },
+      { assignmentId, studentId, status: 'submitted', ...submissionFields },
     ];
   }
 

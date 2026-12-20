@@ -1,5 +1,5 @@
 import { useEffect, useId } from 'react';
-import { Calendar, X } from 'lucide-react';
+import { Calendar, ExternalLink, FileText, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { Assignment, Submission } from '../../types';
 import {
@@ -54,8 +54,57 @@ export function StudentStatusListModal({
       email: user?.email ?? '',
       displayStatus,
       submittedAt: submission?.submittedAt,
+      submissionMethod: submission?.submissionMethod,
+      submissionFileName: submission?.submissionFileName,
+      submissionUrl: submission?.submissionUrl,
+      submissionNote: submission?.submissionNote,
     };
   });
+
+  const renderSubmissionDetails = (row: (typeof studentRows)[number]) => {
+    if (row.displayStatus !== 'submitted') {
+      return <span className="text-xs text-slate-400">—</span>;
+    }
+
+    const hasDetails = row.submissionFileName || row.submissionUrl || row.submissionNote;
+
+    if (!hasDetails) {
+      return (
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {row.submissionMethod === 'direct' ? 'Direct submission' : 'Confirmed via Drive link'}
+        </span>
+      );
+    }
+
+    return (
+      <div className="space-y-1 text-xs text-slate-600 dark:text-slate-400">
+        {row.submissionFileName && (
+          <p className="inline-flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
+            <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+            <span className="break-all">{row.submissionFileName}</span>
+          </p>
+        )}
+        {row.submissionUrl && (
+          <div>
+            <a
+              href={row.submissionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline break-all"
+            >
+              <span>Open link</span>
+              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+        {row.submissionNote && (
+          <p className="leading-relaxed text-slate-600 dark:text-slate-400">
+            {row.submissionNote}
+          </p>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div
@@ -67,7 +116,7 @@ export function StudentStatusListModal({
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
+        className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 px-6 py-4">
           <div className="space-y-1">
@@ -128,6 +177,9 @@ export function StudentStatusListModal({
                         Status
                       </th>
                       <th scope="col" className="px-4 py-3 font-medium">
+                        Submission
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium whitespace-nowrap">
                         Submitted At
                       </th>
                     </tr>
@@ -136,7 +188,7 @@ export function StudentStatusListModal({
                     {studentRows.map((row) => (
                       <tr
                         key={row.studentId}
-                        className="bg-white dark:bg-slate-900"
+                        className="bg-white dark:bg-slate-900 align-top"
                       >
                         <td className="px-4 py-3">
                           <p className="font-medium text-slate-900 dark:text-slate-100">
@@ -149,7 +201,10 @@ export function StudentStatusListModal({
                         <td className="px-4 py-3">
                           <StatusBadge status={row.displayStatus} />
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                        <td className="px-4 py-3 max-w-[240px]">
+                          {renderSubmissionDetails(row)}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {row.displayStatus === 'submitted' && row.submittedAt
                             ? formatTimestamp(row.submittedAt)
                             : '—'}
@@ -178,10 +233,15 @@ export function StudentStatusListModal({
                       </div>
                       <StatusBadge status={row.displayStatus} />
                     </div>
-                    {row.displayStatus === 'submitted' && row.submittedAt && (
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Submitted: {formatTimestamp(row.submittedAt)}
-                      </p>
+                    {row.displayStatus === 'submitted' && (
+                      <div className="pt-1 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                        {renderSubmissionDetails(row)}
+                        {row.submittedAt && (
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Submitted: {formatTimestamp(row.submittedAt)}
+                          </p>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}

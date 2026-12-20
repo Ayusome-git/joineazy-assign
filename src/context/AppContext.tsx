@@ -25,6 +25,7 @@ import type {
   Assignment,
   AssignmentFormValues,
   Submission,
+  SubmissionDetails,
   Theme,
   User,
 } from '../types';
@@ -57,7 +58,7 @@ interface AppContextValue {
   createAssignment: (values: AssignmentFormValues) => Promise<void>;
   updateAssignment: (assignmentId: string, values: AssignmentFormValues) => Promise<void>;
   deleteAssignment: (assignmentId: string) => Promise<void>;
-  submitAssignment: (assignmentId: string) => Promise<void>;
+  submitAssignment: (assignmentId: string, details?: SubmissionDetails) => Promise<void>;
   resetDemoData: () => Promise<void>;
 }
 
@@ -260,17 +261,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const submitAssignment = useCallback(
-    async (assignmentId: string) => {
+    async (assignmentId: string, details?: SubmissionDetails) => {
       if (!currentUser || currentUser.role !== 'student') {
         throw new Error('Only students can submit assignments.');
       }
       setIsMutating(true);
       setError(null);
       try {
-        const data = await submitAssignmentApi(assignmentId, currentUser.id);
+        const data = await submitAssignmentApi(assignmentId, currentUser.id, details);
         setAssignments(data.assignments);
         setSubmissions(data.submissions);
-        showToast('Assignment marked as submitted.');
+        showToast(
+          details?.method === 'direct'
+            ? 'Mock submission uploaded successfully.'
+            : 'Assignment marked as submitted.'
+        );
       } catch (err) {
         const msg =
           err instanceof Error

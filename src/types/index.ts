@@ -24,11 +24,24 @@ export interface Assignment {
 
 export type SubmissionStatus = 'not-submitted' | 'submitted';
 
+export type SubmissionMethod = 'drive' | 'direct';
+
+export interface SubmissionDetails {
+  note?: string;
+  fileName?: string;
+  url?: string;
+  method?: SubmissionMethod;
+}
+
 export interface Submission {
   assignmentId: string;
   studentId: string;
   status: SubmissionStatus;
   submittedAt?: string;
+  submissionMethod?: SubmissionMethod;
+  submissionNote?: string;
+  submissionFileName?: string;
+  submissionUrl?: string;
 }
 
 export type DisplayAssignmentStatus = 'submitted' | 'pending' | 'overdue';

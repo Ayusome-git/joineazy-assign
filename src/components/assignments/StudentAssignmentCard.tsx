@@ -1,4 +1,4 @@
-import { Calendar, CheckCircle2, ExternalLink, UserCheck } from 'lucide-react';
+import { Calendar, CheckCircle2, ExternalLink, FileText, Upload, UserCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import type { Assignment, Submission } from '../../types';
 import { formatDueDate, formatTimestamp, getDisplayStatus } from '../../utils/dateUtils';
@@ -8,12 +8,14 @@ interface StudentAssignmentCardProps {
   assignment: Assignment;
   submission?: Submission;
   onRequestSubmit: (assignment: Assignment) => void;
+  onRequestDirectSubmit: (assignment: Assignment) => void;
 }
 
 export function StudentAssignmentCard({
   assignment,
   submission,
   onRequestSubmit,
+  onRequestDirectSubmit,
 }: StudentAssignmentCardProps) {
   const { users } = useApp();
   const rawStatus = submission?.status ?? 'not-submitted';
@@ -23,6 +25,11 @@ export function StudentAssignmentCard({
 
   const professorName =
     users.find((u) => u.id === assignment.createdBy)?.name ?? 'Professor';
+
+  const hasDirectDetails =
+    submission?.submissionFileName ||
+    submission?.submissionUrl ||
+    submission?.submissionNote;
 
   return (
     <article
@@ -60,14 +67,42 @@ export function StudentAssignmentCard({
         </div>
 
         {isSubmitted && submission?.submittedAt && (
-          <p className="text-xs text-green-700 dark:text-green-400 flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            Submitted on {formatTimestamp(submission.submittedAt)}
-          </p>
+          <div className="space-y-2 pt-1">
+            <p className="text-xs text-green-700 dark:text-green-400 flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Submitted on {formatTimestamp(submission.submittedAt)}
+              {submission.submissionMethod === 'direct' ? ' (direct upload)' : ''}
+            </p>
+
+            {hasDirectDetails && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-3 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                {submission.submissionFileName && (
+                  <p className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
+                    <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{submission.submissionFileName}</span>
+                  </p>
+                )}
+                {submission.submissionUrl && (
+                  <a
+                    href={submission.submissionUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline break-all"
+                  >
+                    <span>{submission.submissionUrl}</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  </a>
+                )}
+                {submission.submissionNote && (
+                  <p className="leading-relaxed">{submission.submissionNote}</p>
+                )}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
         <a
           href={assignment.driveLink}
           target="_blank"
@@ -85,13 +120,23 @@ export function StudentAssignmentCard({
             Completed
           </span>
         ) : (
-          <button
-            type="button"
-            onClick={() => onRequestSubmit(assignment)}
-            className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
-          >
-            Yes, I have submitted
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onRequestDirectSubmit(assignment)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              Submit here
+            </button>
+            <button
+              type="button"
+              onClick={() => onRequestSubmit(assignment)}
+              className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+            >
+              Yes, I have submitted
+            </button>
+          </div>
         )}
       </div>
     </article>
