@@ -6,7 +6,7 @@
 
 ## Live Demo
 
-- **Live App:** _Placeholder — add Vercel deployment URL after deploying_
+- **Live App:** https://joineazy-assign-omega.vercel.app/
 
 ## Demo Video
 
@@ -18,18 +18,22 @@
 - **Strict Student Isolation:** Students only see assignments targeted to them (either All Students or specifically selected).
 - **Overview & Progress Tracking:** Displays total, submitted, pending, and overdue counts alongside an overall progress bar (`X of Y assignments submitted`).
 - **Two-Step Submission Confirmation:** Clicking **"Yes, I have submitted"** opens an accessible confirmation dialog; status only updates to **Submitted** (with a timestamp) after final confirmation.
+- **In-App Mock Submission:** Students can also submit directly via **"Submit here"** with a mock file attachment (filename saved locally), optional submission URL, and/or note—complete with its own two-step confirmation step.
+- **Edit & Unsubmit Before Due Date:** Submitted assignments that are still within their due date can be edited or unsubmitted (with confirmation). Past-due submissions are locked as **Completed**.
 - **External Drive Links:** Opens submission links safely in a new tab (`rel="noopener noreferrer"`) without prematurely marking the assignment submitted.
 - **Overdue Indicators:** Automatically highlights unsubmitted assignments past their due date as **Overdue** (submitted work is never marked overdue).
 
 ### Admin / Professor Features
 - **Strict Creator Isolation:** Professors only see and manage assignments they created (`createdBy`).
 - **Create & Edit Assignments:** Modal form with inline validation for title, description, due date, Drive URL, and audience targeting (**All Students** or **Selected Students**).
+- **Register Students:** Add new student accounts directly from the Login screen or Admin dashboard (persisted in `localStorage` and automatically included in future **All Students** assignments).
 - **Safe Reassignment:** Editing assigned students preserves valid existing submissions for retained students, removes stale records for unassigned students, and initializes newly added students as `not-submitted`.
 - **Delete with Confirmation:** Removes the assignment and cleans up all associated submission records.
-- **Submission Review View:** Displays every assigned student's status (`Submitted`, `Pending`, `Overdue`) and submission timestamp in a responsive table (desktop) / card list (mobile).
+- **Submission Review & Preview:** Click an assignment title or **View submissions** to inspect every assigned student's status, timestamp, and submitted details (filename, URL, note), with a downloadable `.txt` mock receipt.
 
 ### Bonus Features
-- **Search, Filter & Sort:** Filter by status/completion, search by title or description, and sort by due date, title, or completion percentage.
+- **Role-Protected Routing:** Separate `/login`, `/student`, and `/admin` routes with React Router and automatic role-based redirects, plus `vercel.json` SPA rewrites.
+- **Search, Filter & Sort:** Search by title or description, filter by status/completion **and** relative due date (`All due dates`, `Past due`, `Due in 7 days`, `Due later`), and sort by due date, title, or completion percentage.
 - **Dark Mode:** Class-based light/dark theme toggle persisted in `localStorage`.
 - **Loading, Error & Empty States:** Simulated async service delays (~240ms) with skeleton loaders, error banners with retry, toast notifications, and an application-level `ErrorBoundary`.
 - **Accessibility:** Semantic HTML, keyboard-accessible modals (`Escape` to close), `aria-label`s, `aria-invalid` form states, and icons paired with status labels.
@@ -37,6 +41,7 @@
 ## Tech Stack
 
 - **Framework:** React 19 + TypeScript
+- **Routing:** React Router DOM
 - **Build Tool:** Vite
 - **Styling:** Tailwind CSS v4
 - **Icons:** Lucide React
@@ -45,7 +50,7 @@
 ## Getting Started
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/Ayusome-git/joineazy-assign
 cd joineazy-assign
 npm install
 npm run dev
@@ -117,6 +122,7 @@ joineazy-assign/
 
 All state is persisted locally in the browser via `src/services/storage.ts`:
 - `joineazy_assign_data_v1`: Assignments and submissions. Seeded once on first load; corrupted or missing data gracefully falls back to initial seed data.
+- `joineazy_assign_users_v1`: Seeded professors/students plus any newly registered students.
 - `joineazy_assign_user_v1`: Active user ID so page refreshes preserve the session.
 - `joineazy_assign_theme_v1`: Light/dark theme preference.
 
