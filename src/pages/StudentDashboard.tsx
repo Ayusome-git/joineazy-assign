@@ -46,8 +46,6 @@ export function StudentDashboard() {
     unsubmitAssignment,
     isMutating,
   } = useApp();
-  const [pendingSubmitAssignment, setPendingSubmitAssignment] =
-    useState<Assignment | null>(null);
   const [directSubmitAssignment, setDirectSubmitAssignment] =
     useState<Assignment | null>(null);
   const [unsubmitTarget, setUnsubmitTarget] = useState<Assignment | null>(null);
@@ -104,16 +102,6 @@ export function StudentDashboard() {
   }, [studentAssignments, submissions, currentUser]);
 
   if (!currentUser) return null;
-
-  const handleConfirmSubmission = async () => {
-    if (!pendingSubmitAssignment) return;
-    try {
-      await submitAssignment(pendingSubmitAssignment.id, { method: 'drive' });
-      setPendingSubmitAssignment(null);
-    } catch {
-      // Error is handled via context error state and toast
-    }
-  };
 
   const handleConfirmUnsubmit = async () => {
     if (!unsubmitTarget) return;
@@ -257,7 +245,6 @@ export function StudentDashboard() {
                   assignment.id,
                   currentUser.id
                 )}
-                onRequestSubmit={setPendingSubmitAssignment}
                 onRequestDirectSubmit={setDirectSubmitAssignment}
                 onRequestUnsubmit={setUnsubmitTarget}
               />
@@ -265,23 +252,6 @@ export function StudentDashboard() {
           </div>
         )}
       </section>
-
-      {/* Two-step Submission Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={Boolean(pendingSubmitAssignment)}
-        title="Confirm submission"
-        description={
-          pendingSubmitAssignment
-            ? `Are you sure you have submitted "${pendingSubmitAssignment.title}" using the provided Drive link? This action will mark the assignment as submitted.`
-            : ''
-        }
-        confirmLabel="Confirm Submission"
-        cancelLabel="Cancel"
-        variant="primary"
-        isBusy={isMutating}
-        onConfirm={() => void handleConfirmSubmission()}
-        onCancel={() => setPendingSubmitAssignment(null)}
-      />
 
       {/* In-app Mock Submission / Edit Modal */}
       {directSubmitAssignment && (

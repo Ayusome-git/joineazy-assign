@@ -7,7 +7,6 @@ import { StatusBadge } from '../common/StatusBadge';
 interface StudentAssignmentCardProps {
   assignment: Assignment;
   submission?: Submission;
-  onRequestSubmit: (assignment: Assignment) => void;
   onRequestDirectSubmit: (assignment: Assignment) => void;
   onRequestUnsubmit: (assignment: Assignment) => void;
 }
@@ -15,7 +14,6 @@ interface StudentAssignmentCardProps {
 export function StudentAssignmentCard({
   assignment,
   submission,
-  onRequestSubmit,
   onRequestDirectSubmit,
   onRequestUnsubmit,
 }: StudentAssignmentCardProps) {
@@ -146,23 +144,14 @@ export function StudentAssignmentCard({
             </span>
           )
         ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onRequestDirectSubmit(assignment)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              Submit here
-            </button>
-            <button
-              type="button"
-              onClick={() => onRequestSubmit(assignment)}
-              className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
-            >
-              Yes, I have submitted
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => onRequestDirectSubmit(assignment)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-3.5 py-2 text-xs font-medium text-white shadow-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer"
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            Submit Assignment
+          </button>
         )}
       </div>
     </article>
