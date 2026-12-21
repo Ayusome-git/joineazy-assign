@@ -10,7 +10,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../hooks/useApp';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { Toast } from '../common/Toast';
 

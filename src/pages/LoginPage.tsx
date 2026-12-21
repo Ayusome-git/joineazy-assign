@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpenCheck, GraduationCap, ShieldCheck, CheckCircle2, UserPlus } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../hooks/useApp';
 import type { UserRole } from '../types';
 import { RegisterStudentModal } from '../components/common/RegisterStudentModal';
 import { ThemeToggle } from '../components/common/ThemeToggle';
@@ -181,16 +181,18 @@ export function LoginPage() {
         </div>
       </main>
 
-      <RegisterStudentModal
-        isOpen={isRegisterOpen}
-        isBusy={isMutating}
-        onRegister={registerStudent}
-        onSuccess={(created) => {
-          setSelectedRole('student');
-          setSelectedUserId(created.id);
-        }}
-        onClose={() => setIsRegisterOpen(false)}
-      />
+      {isRegisterOpen && (
+        <RegisterStudentModal
+          isOpen={isRegisterOpen}
+          isBusy={isMutating}
+          onRegister={registerStudent}
+          onSuccess={(created) => {
+            setSelectedRole('student');
+            setSelectedUserId(created.id);
+          }}
+          onClose={() => setIsRegisterOpen(false)}
+        />
+      )}
     </div>
   );
 }

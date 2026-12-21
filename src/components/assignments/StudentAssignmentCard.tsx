@@ -1,5 +1,5 @@
 import { Calendar, CheckCircle2, Edit3, ExternalLink, FileText, RotateCcw, Upload, UserCheck } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../hooks/useApp';
 import type { Assignment, Submission } from '../../types';
 import { formatDueDate, formatTimestamp, getDisplayStatus, isWithinDueDate } from '../../utils/dateUtils';
 import { StatusBadge } from '../common/StatusBadge';

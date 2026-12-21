@@ -1,12 +1,15 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react';
+import {
+  AppContext,
+  type AppContextValue,
+  type ToastMessage,
+} from './appContextInstance';
 import {
   createAssignmentApi,
   deleteAssignmentApi,
@@ -30,41 +33,6 @@ import type {
   Theme,
   User,
 } from '../types';
-
-export interface ToastMessage {
-  id: number;
-  message: string;
-  type: 'success' | 'error';
-}
-
-interface AppContextValue {
-  currentUser: User | null;
-  users: User[];
-  admins: User[];
-  students: User[];
-  assignments: Assignment[];
-  submissions: Submission[];
-  isLoading: boolean;
-  isMutating: boolean;
-  error: string | null;
-  theme: Theme;
-  toast: ToastMessage | null;
-  login: (userId: string) => void;
-  logout: () => void;
-  registerStudent: (name: string, email: string) => Promise<User>;
-  toggleTheme: () => void;
-  clearError: () => void;
-  dismissToast: () => void;
-  retryLoad: () => Promise<void>;
-  createAssignment: (values: AssignmentFormValues) => Promise<void>;
-  updateAssignment: (assignmentId: string, values: AssignmentFormValues) => Promise<void>;
-  deleteAssignment: (assignmentId: string) => Promise<void>;
-  submitAssignment: (assignmentId: string, details?: SubmissionDetails) => Promise<void>;
-  unsubmitAssignment: (assignmentId: string) => Promise<void>;
-  resetDemoData: () => Promise<void>;
-}
-
-const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => loadUsersSync());
@@ -131,8 +99,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+    fetchAppData()
+      .then((data) => {
+        if (!active) return;
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Unable to load assignments. Please try again.';
+        setError(msg);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = useCallback(
     (userId: string) => {
@@ -395,12 +384,4 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
-}
-
-export function useApp(): AppContextValue {
-  const ctx = useContext(AppContext);
-  if (!ctx) {
-    throw new Error('useApp must be used within an AppProvider');
-  }
-  return ctx;
 }

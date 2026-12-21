@@ -27,22 +27,15 @@ export function MockSubmissionModal({
   onClose,
 }: MockSubmissionModalProps) {
   const titleId = useId();
-  const [fileName, setFileName] = useState('');
-  const [url, setUrl] = useState('');
-  const [note, setNote] = useState('');
+  const [fileName, setFileName] = useState(
+    () => initialSubmission?.submissionFileName ?? ''
+  );
+  const [url, setUrl] = useState(() => initialSubmission?.submissionUrl ?? '');
+  const [note, setNote] = useState(() => initialSubmission?.submissionNote ?? '');
   const [error, setError] = useState<string | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
   const isEditing = initialSubmission?.status === 'submitted';
-
-  useEffect(() => {
-    if (!assignment) return;
-    setFileName(initialSubmission?.submissionFileName ?? '');
-    setUrl(initialSubmission?.submissionUrl ?? '');
-    setNote(initialSubmission?.submissionNote ?? '');
-    setError(null);
-    setIsConfirming(false);
-  }, [assignment, initialSubmission]);
 
   useEffect(() => {
     if (!assignment) return;

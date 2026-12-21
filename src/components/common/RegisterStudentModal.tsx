@@ -24,9 +24,6 @@ export function RegisterStudentModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setName('');
-    setEmail('');
-    setError(null);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isBusy) {

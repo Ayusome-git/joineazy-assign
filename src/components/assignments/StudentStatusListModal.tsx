@@ -7,7 +7,7 @@ import {
   FileText,
   X,
 } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../hooks/useApp';
 import type { Assignment, Submission } from '../../types';
 import {
   calculateAssignmentCompletion,
@@ -35,10 +35,6 @@ export function StudentStatusListModal({
   const { users } = useApp();
   const titleId = useId();
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setSelectedStudentId(null);
-  }, [assignment]);
 
   useEffect(() => {
     if (!assignment) return;

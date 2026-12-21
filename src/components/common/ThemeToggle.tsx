@@ -1,5 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../hooks/useApp';
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useApp();
