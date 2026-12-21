@@ -10,7 +10,7 @@
 
 ## Demo Video
 
-- **Walkthrough Video:** _Placeholder — add Loom / YouTube link after recording_
+- **Walkthrough Video:** https://drive.google.com/file/d/18JKE3qlJCFMkh9zWQWlJ2BTbG_YgBif1/view?usp=drivesdk
 
 ## Features
 
