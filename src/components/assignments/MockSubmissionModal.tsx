@@ -1,9 +1,10 @@
 import { useEffect, useId, useState } from 'react';
 import { FileText, Upload, X } from 'lucide-react';
-import type { Assignment, SubmissionDetails } from '../../types';
+import type { Assignment, Submission, SubmissionDetails } from '../../types';
 
 interface MockSubmissionModalProps {
   assignment: Assignment | null;
+  initialSubmission?: Submission;
   isBusy: boolean;
   onSubmit: (assignmentId: string, details: SubmissionDetails) => Promise<void>;
   onClose: () => void;
@@ -20,6 +21,7 @@ function isValidHttpUrl(value: string): boolean {
 
 export function MockSubmissionModal({
   assignment,
+  initialSubmission,
   isBusy,
   onSubmit,
   onClose,
@@ -31,14 +33,16 @@ export function MockSubmissionModal({
   const [error, setError] = useState<string | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
 
+  const isEditing = initialSubmission?.status === 'submitted';
+
   useEffect(() => {
     if (!assignment) return;
-    setFileName('');
-    setUrl('');
-    setNote('');
+    setFileName(initialSubmission?.submissionFileName ?? '');
+    setUrl(initialSubmission?.submissionUrl ?? '');
+    setNote(initialSubmission?.submissionNote ?? '');
     setError(null);
     setIsConfirming(false);
-  }, [assignment]);
+  }, [assignment, initialSubmission]);
 
   useEffect(() => {
     if (!assignment) return;
@@ -116,7 +120,11 @@ export function MockSubmissionModal({
               id={titleId}
               className="text-lg font-semibold text-slate-900 dark:text-slate-100"
             >
-              {isConfirming ? 'Confirm Submission' : 'Submit Assignment'}
+              {isConfirming
+                ? 'Confirm Submission'
+                : isEditing
+                ? 'Edit Submission'
+                : 'Submit Assignment'}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
               {assignment.title}
@@ -283,7 +291,7 @@ export function MockSubmissionModal({
                 disabled={isBusy}
                 className="inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-medium text-white shadow-xs disabled:opacity-60 cursor-pointer"
               >
-                Submit Assignment
+                {isEditing ? 'Save Changes' : 'Submit Assignment'}
               </button>
             </div>
           </form>

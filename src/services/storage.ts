@@ -8,6 +8,7 @@ import type {
   Theme,
   User,
 } from '../types';
+import { isWithinDueDate } from '../utils/dateUtils';
 
 const DATA_STORAGE_KEY = 'joineazy_assign_data_v1';
 const USERS_STORAGE_KEY = 'joineazy_assign_users_v1';
@@ -337,6 +338,14 @@ export async function submitAssignmentApi(
     (s) => s.assignmentId === assignmentId && s.studentId === studentId
   );
 
+  if (
+    existingIdx >= 0 &&
+    current.submissions[existingIdx].status === 'submitted' &&
+    !isWithinDueDate(assignment.dueDate)
+  ) {
+    throw new Error('This assignment is past its due date and can no longer be edited.');
+  }
+
   let nextSubmissions: Submission[];
   if (existingIdx >= 0) {
     nextSubmissions = current.submissions.map((s, idx) =>
@@ -348,6 +357,39 @@ export async function submitAssignmentApi(
       { assignmentId, studentId, status: 'submitted', ...submissionFields },
     ];
   }
+
+  const nextData: AppData = {
+    ...current,
+    submissions: nextSubmissions,
+  };
+
+  saveAppDataSync(nextData);
+  return nextData;
+}
+
+export async function unsubmitAssignmentApi(
+  assignmentId: string,
+  studentId: string
+): Promise<AppData> {
+  await delay();
+  const current = loadAppDataSync();
+  const assignment = current.assignments.find((a) => a.id === assignmentId);
+
+  if (!assignment || !assignment.assignedStudentIds.includes(studentId)) {
+    throw new Error('You are not assigned to this assignment.');
+  }
+
+  if (!isWithinDueDate(assignment.dueDate)) {
+    throw new Error(
+      'This assignment is past its due date and can no longer be unsubmitted.'
+    );
+  }
+
+  const nextSubmissions: Submission[] = current.submissions.map((s) =>
+    s.assignmentId === assignmentId && s.studentId === studentId
+      ? { assignmentId, studentId, status: 'not-submitted' }
+      : s
+  );
 
   const nextData: AppData = {
     ...current,

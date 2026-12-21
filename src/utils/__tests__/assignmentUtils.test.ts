@@ -6,7 +6,7 @@ import {
   getAssignmentsForAdmin,
   getAssignmentsForStudent,
 } from '../assignmentUtils';
-import { getDisplayStatus, isAssignmentOverdue } from '../dateUtils';
+import { getDisplayStatus, isAssignmentOverdue, isWithinDueDate } from '../dateUtils';
 
 const sampleAssignments: Assignment[] = [
   {
@@ -61,6 +61,12 @@ describe('dateUtils overdue logic', () => {
     expect(isAssignmentOverdue('2026-12-20', 'not-submitted', refDate)).toBe(false);
     expect(getDisplayStatus('2026-12-20', 'not-submitted', refDate)).toBe('pending');
     expect(getDisplayStatus('2026-12-25', 'not-submitted', refDate)).toBe('pending');
+  });
+
+  it('allows editing or unsubmitting only when due date is today or in the future', () => {
+    expect(isWithinDueDate('2026-12-25', refDate)).toBe(true);
+    expect(isWithinDueDate('2026-12-20', refDate)).toBe(true);
+    expect(isWithinDueDate('2026-12-19', refDate)).toBe(false);
   });
 });
 

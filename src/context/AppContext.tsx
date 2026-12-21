@@ -19,6 +19,7 @@ import {
   setStoredTheme,
   setStoredUserId,
   submitAssignmentApi,
+  unsubmitAssignmentApi,
   updateAssignmentApi,
 } from '../services/storage';
 import type {
@@ -59,6 +60,7 @@ interface AppContextValue {
   updateAssignment: (assignmentId: string, values: AssignmentFormValues) => Promise<void>;
   deleteAssignment: (assignmentId: string) => Promise<void>;
   submitAssignment: (assignmentId: string, details?: SubmissionDetails) => Promise<void>;
+  unsubmitAssignment: (assignmentId: string) => Promise<void>;
   resetDemoData: () => Promise<void>;
 }
 
@@ -291,6 +293,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [currentUser, showToast]
   );
 
+  const unsubmitAssignment = useCallback(
+    async (assignmentId: string) => {
+      if (!currentUser || currentUser.role !== 'student') {
+        throw new Error('Only students can unsubmit assignments.');
+      }
+      setIsMutating(true);
+      setError(null);
+      try {
+        const data = await unsubmitAssignmentApi(assignmentId, currentUser.id);
+        setAssignments(data.assignments);
+        setSubmissions(data.submissions);
+        showToast('Submission removed. You can resubmit before the due date.');
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'We could not remove your submission. Please try again.';
+        setError(msg);
+        showToast(msg, 'error');
+        throw err;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [currentUser, showToast]
+  );
+
   const resetDemoData = useCallback(async () => {
     setIsMutating(true);
     setError(null);
@@ -334,6 +363,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateAssignment,
       deleteAssignment,
       submitAssignment,
+      unsubmitAssignment,
       resetDemoData,
     }),
     [
@@ -359,6 +389,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateAssignment,
       deleteAssignment,
       submitAssignment,
+      unsubmitAssignment,
       resetDemoData,
     ]
   );

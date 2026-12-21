@@ -70,6 +70,19 @@ export function isAssignmentOverdue(
 }
 
 /**
+ * Return true if the assignment's due date is today or in the future.
+ * Used to allow students to edit or unsubmit before the deadline passes.
+ */
+export function isWithinDueDate(
+  dueDateStr: string,
+  referenceDate: Date = new Date()
+): boolean {
+  const due = parseLocalDate(dueDateStr);
+  const today = getLocalToday(referenceDate);
+  return due.getTime() >= today.getTime();
+}
+
+/**
  * Compute the display status ('submitted' | 'pending' | 'overdue') for a student's assignment.
  */
 export function getDisplayStatus(

@@ -37,11 +37,19 @@ const STUDENT_SORT_OPTIONS: FilterOption<StudentSortOption>[] = [
 ];
 
 export function StudentDashboard() {
-  const { currentUser, assignments, submissions, submitAssignment, isMutating } = useApp();
+  const {
+    currentUser,
+    assignments,
+    submissions,
+    submitAssignment,
+    unsubmitAssignment,
+    isMutating,
+  } = useApp();
   const [pendingSubmitAssignment, setPendingSubmitAssignment] =
     useState<Assignment | null>(null);
   const [directSubmitAssignment, setDirectSubmitAssignment] =
     useState<Assignment | null>(null);
+  const [unsubmitTarget, setUnsubmitTarget] = useState<Assignment | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StudentFilterStatus>('all');
   const [sort, setSort] = useState<StudentSortOption>('due-asc');
@@ -96,6 +104,16 @@ export function StudentDashboard() {
     try {
       await submitAssignment(pendingSubmitAssignment.id, { method: 'drive' });
       setPendingSubmitAssignment(null);
+    } catch {
+      // Error is handled via context error state and toast
+    }
+  };
+
+  const handleConfirmUnsubmit = async () => {
+    if (!unsubmitTarget) return;
+    try {
+      await unsubmitAssignment(unsubmitTarget.id);
+      setUnsubmitTarget(null);
     } catch {
       // Error is handled via context error state and toast
     }
@@ -232,6 +250,7 @@ export function StudentDashboard() {
                 )}
                 onRequestSubmit={setPendingSubmitAssignment}
                 onRequestDirectSubmit={setDirectSubmitAssignment}
+                onRequestUnsubmit={setUnsubmitTarget}
               />
             ))}
           </div>
@@ -255,12 +274,38 @@ export function StudentDashboard() {
         onCancel={() => setPendingSubmitAssignment(null)}
       />
 
-      {/* In-app Mock Submission Modal */}
+      {/* In-app Mock Submission / Edit Modal */}
       <MockSubmissionModal
         assignment={directSubmitAssignment}
+        initialSubmission={
+          directSubmitAssignment
+            ? getStudentSubmission(
+                submissions,
+                directSubmitAssignment.id,
+                currentUser.id
+              )
+            : undefined
+        }
         isBusy={isMutating}
         onSubmit={submitAssignment}
         onClose={() => setDirectSubmitAssignment(null)}
+      />
+
+      {/* Unsubmit Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={Boolean(unsubmitTarget)}
+        title="Unsubmit assignment?"
+        description={
+          unsubmitTarget
+            ? `Are you sure you want to unsubmit "${unsubmitTarget.title}"? This will clear your submission details and mark the assignment as pending so you can resubmit before the due date.`
+            : ''
+        }
+        confirmLabel="Unsubmit"
+        cancelLabel="Cancel"
+        variant="danger"
+        isBusy={isMutating}
+        onConfirm={() => void handleConfirmUnsubmit()}
+        onCancel={() => setUnsubmitTarget(null)}
       />
     </div>
   );
