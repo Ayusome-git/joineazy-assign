@@ -55,6 +55,7 @@ export interface AppData {
 
 export type StudentFilterStatus = 'all' | 'submitted' | 'pending' | 'overdue';
 export type StudentSortOption = 'due-asc' | 'due-desc' | 'title-asc';
+export type DueDateFilter = 'all' | 'overdue' | 'due-soon' | 'later';
 
 export type AdminFilterStatus = 'all' | 'completed' | 'in-progress';
 export type AdminSortOption = 'due-asc' | 'due-desc' | 'title-asc' | 'completion-desc';

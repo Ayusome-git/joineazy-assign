@@ -10,18 +10,19 @@ import { StudentStatusListModal } from '../components/assignments/StudentStatusL
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { RegisterStudentModal } from '../components/common/RegisterStudentModal';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../hooks/useApp';
 import type {
   AdminFilterStatus,
   AdminSortOption,
   Assignment,
   AssignmentFormValues,
+  DueDateFilter,
 } from '../types';
 import {
   calculateAssignmentCompletion,
   getAssignmentsForAdmin,
 } from '../utils/assignmentUtils';
-import { compareDueDates } from '../utils/dateUtils';
+import { compareDueDates, matchesDueDateFilter } from '../utils/dateUtils';
 
 const ADMIN_FILTER_OPTIONS: FilterOption<AdminFilterStatus>[] = [
   { value: 'all', label: 'All' },
@@ -55,6 +56,7 @@ export function AdminDashboard() {
   const [reviewingAssignment, setReviewingAssignment] = useState<Assignment | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<AdminFilterStatus>('all');
+  const [dueDateFilter, setDueDateFilter] = useState<DueDateFilter>('all');
   const [sort, setSort] = useState<AdminSortOption>('due-asc');
 
   const adminAssignments = useMemo(() => {
@@ -78,6 +80,10 @@ export function AdminDashboard() {
         if (filter === 'in-progress' && percentage === 100) return false;
       }
 
+      if (!matchesDueDateFilter(assignment.dueDate, dueDateFilter)) {
+        return false;
+      }
+
       return true;
     });
 
@@ -91,7 +97,7 @@ export function AdminDashboard() {
       }
       return a.title.localeCompare(b.title);
     });
-  }, [adminAssignments, submissions, search, filter, sort]);
+  }, [adminAssignments, submissions, search, filter, dueDateFilter, sort]);
 
   const stats = useMemo(() => {
     const totalAssignments = adminAssignments.length;
@@ -240,6 +246,8 @@ export function AdminDashboard() {
             filter={filter}
             onFilterChange={setFilter}
             filterOptions={ADMIN_FILTER_OPTIONS}
+            dueDateFilter={dueDateFilter}
+            onDueDateFilterChange={setDueDateFilter}
             sort={sort}
             onSortChange={setSort}
             sortOptions={ADMIN_SORT_OPTIONS}
@@ -272,6 +280,7 @@ export function AdminDashboard() {
                 onClick={() => {
                   setSearch('');
                   setFilter('all');
+                  setDueDateFilter('all');
                 }}
                 className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
               >
@@ -296,16 +305,19 @@ export function AdminDashboard() {
       </section>
 
       {/* Create / Edit Modal */}
-      <AssignmentFormModal
-        isOpen={isFormOpen}
-        initialAssignment={editingAssignment}
-        isBusy={isMutating}
-        onSubmit={handleFormSubmit}
-        onClose={() => {
-          setIsFormOpen(false);
-          setEditingAssignment(null);
-        }}
-      />
+      {isFormOpen && (
+        <AssignmentFormModal
+          key={editingAssignment?.id ?? 'new'}
+          isOpen={isFormOpen}
+          initialAssignment={editingAssignment}
+          isBusy={isMutating}
+          onSubmit={handleFormSubmit}
+          onClose={() => {
+            setIsFormOpen(false);
+            setEditingAssignment(null);
+          }}
+        />
+      )}
 
       {/* Delete Confirmation Dialog */}
       <ConfirmDialog
@@ -325,19 +337,24 @@ export function AdminDashboard() {
       />
 
       {/* Student Submission Review Modal */}
-      <StudentStatusListModal
-        assignment={reviewingAssignment}
-        submissions={submissions}
-        onClose={() => setReviewingAssignment(null)}
-      />
+      {reviewingAssignment && (
+        <StudentStatusListModal
+          key={reviewingAssignment.id}
+          assignment={reviewingAssignment}
+          submissions={submissions}
+          onClose={() => setReviewingAssignment(null)}
+        />
+      )}
 
       {/* Register Student Modal */}
-      <RegisterStudentModal
-        isOpen={isRegisterStudentOpen}
-        isBusy={isMutating}
-        onRegister={registerStudent}
-        onClose={() => setIsRegisterStudentOpen(false)}
-      />
+      {isRegisterStudentOpen && (
+        <RegisterStudentModal
+          isOpen={isRegisterStudentOpen}
+          isBusy={isMutating}
+          onRegister={registerStudent}
+          onClose={() => setIsRegisterStudentOpen(false)}
+        />
+      )}
     </div>
   );
 }

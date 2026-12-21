@@ -6,7 +6,7 @@ import {
   getAssignmentsForAdmin,
   getAssignmentsForStudent,
 } from '../assignmentUtils';
-import { getDisplayStatus, isAssignmentOverdue, isWithinDueDate } from '../dateUtils';
+import { getDisplayStatus, isAssignmentOverdue, isWithinDueDate, matchesDueDateFilter } from '../dateUtils';
 
 const sampleAssignments: Assignment[] = [
   {
@@ -67,6 +67,16 @@ describe('dateUtils overdue logic', () => {
     expect(isWithinDueDate('2026-12-25', refDate)).toBe(true);
     expect(isWithinDueDate('2026-12-20', refDate)).toBe(true);
     expect(isWithinDueDate('2026-12-19', refDate)).toBe(false);
+  });
+
+  it('buckets assignments accurately by relative due-date filter', () => {
+    expect(matchesDueDateFilter('2026-12-19', 'overdue', refDate)).toBe(true);
+    expect(matchesDueDateFilter('2026-12-20', 'overdue', refDate)).toBe(false);
+    expect(matchesDueDateFilter('2026-12-20', 'due-soon', refDate)).toBe(true);
+    expect(matchesDueDateFilter('2026-12-27', 'due-soon', refDate)).toBe(true);
+    expect(matchesDueDateFilter('2026-12-28', 'due-soon', refDate)).toBe(false);
+    expect(matchesDueDateFilter('2026-12-28', 'later', refDate)).toBe(true);
+    expect(matchesDueDateFilter('2026-12-10', 'all', refDate)).toBe(true);
   });
 });
 

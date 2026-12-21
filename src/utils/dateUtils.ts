@@ -1,4 +1,4 @@
-import type { DisplayAssignmentStatus, SubmissionStatus } from '../types';
+import type { DisplayAssignmentStatus, DueDateFilter, SubmissionStatus } from '../types';
 
 /**
  * Parse a YYYY-MM-DD date string into a local Date at midnight
@@ -80,6 +80,25 @@ export function isWithinDueDate(
   const due = parseLocalDate(dueDateStr);
   const today = getLocalToday(referenceDate);
   return due.getTime() >= today.getTime();
+}
+
+/**
+ * Filter an assignment by relative due date bucket ('all' | 'overdue' | 'due-soon' | 'later').
+ * 'due-soon' covers today through the next 7 days (inclusive).
+ */
+export function matchesDueDateFilter(
+  dueDateStr: string,
+  dueDateFilter: DueDateFilter,
+  referenceDate: Date = new Date()
+): boolean {
+  if (dueDateFilter === 'all') return true;
+  const due = parseLocalDate(dueDateStr).getTime();
+  const today = getLocalToday(referenceDate).getTime();
+  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+
+  if (dueDateFilter === 'overdue') return due < today;
+  if (dueDateFilter === 'due-soon') return due >= today && due <= today + sevenDaysMs;
+  return due > today + sevenDaysMs;
 }
 
 /**

@@ -9,9 +9,10 @@ import { StudentAssignmentCard } from '../components/assignments/StudentAssignme
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { ProgressBar } from '../components/common/ProgressBar';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../hooks/useApp';
 import type {
   Assignment,
+  DueDateFilter,
   StudentFilterStatus,
   StudentSortOption,
 } from '../types';
@@ -21,7 +22,7 @@ import {
   getStudentSubmission,
   getStudentSubmissionStatus,
 } from '../utils/assignmentUtils';
-import { compareDueDates, getDisplayStatus } from '../utils/dateUtils';
+import { compareDueDates, getDisplayStatus, matchesDueDateFilter } from '../utils/dateUtils';
 
 const STUDENT_FILTER_OPTIONS: FilterOption<StudentFilterStatus>[] = [
   { value: 'all', label: 'All' },
@@ -52,6 +53,7 @@ export function StudentDashboard() {
   const [unsubmitTarget, setUnsubmitTarget] = useState<Assignment | null>(null);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<StudentFilterStatus>('all');
+  const [dueDateFilter, setDueDateFilter] = useState<DueDateFilter>('all');
   const [sort, setSort] = useState<StudentSortOption>('due-asc');
 
   const studentAssignments = useMemo(() => {
@@ -80,6 +82,10 @@ export function StudentDashboard() {
         if (displayStatus !== filter) return false;
       }
 
+      if (!matchesDueDateFilter(assignment.dueDate, dueDateFilter)) {
+        return false;
+      }
+
       return true;
     });
 
@@ -88,7 +94,7 @@ export function StudentDashboard() {
       if (sort === 'due-desc') return compareDueDates(b.dueDate, a.dueDate);
       return a.title.localeCompare(b.title);
     });
-  }, [studentAssignments, submissions, currentUser, search, filter, sort]);
+  }, [studentAssignments, submissions, currentUser, search, filter, dueDateFilter, sort]);
 
   const progress = useMemo(() => {
     if (!currentUser) {
@@ -208,6 +214,8 @@ export function StudentDashboard() {
             filter={filter}
             onFilterChange={setFilter}
             filterOptions={STUDENT_FILTER_OPTIONS}
+            dueDateFilter={dueDateFilter}
+            onDueDateFilterChange={setDueDateFilter}
             sort={sort}
             onSortChange={setSort}
             sortOptions={STUDENT_SORT_OPTIONS}
@@ -230,6 +238,7 @@ export function StudentDashboard() {
                 onClick={() => {
                   setSearch('');
                   setFilter('all');
+                  setDueDateFilter('all');
                 }}
                 className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
               >
@@ -275,21 +284,20 @@ export function StudentDashboard() {
       />
 
       {/* In-app Mock Submission / Edit Modal */}
-      <MockSubmissionModal
-        assignment={directSubmitAssignment}
-        initialSubmission={
-          directSubmitAssignment
-            ? getStudentSubmission(
-                submissions,
-                directSubmitAssignment.id,
-                currentUser.id
-              )
-            : undefined
-        }
-        isBusy={isMutating}
-        onSubmit={submitAssignment}
-        onClose={() => setDirectSubmitAssignment(null)}
-      />
+      {directSubmitAssignment && (
+        <MockSubmissionModal
+          key={directSubmitAssignment.id}
+          assignment={directSubmitAssignment}
+          initialSubmission={getStudentSubmission(
+            submissions,
+            directSubmitAssignment.id,
+            currentUser.id
+          )}
+          isBusy={isMutating}
+          onSubmit={submitAssignment}
+          onClose={() => setDirectSubmitAssignment(null)}
+        />
+      )}
 
       {/* Unsubmit Confirmation Dialog */}
       <ConfirmDialog
