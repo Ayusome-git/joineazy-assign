@@ -1,79 +1,134 @@
-import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
-import { LoadingState } from './components/common/LoadingState';
 import { AppLayout } from './components/layout/AppLayout';
-import { AppProvider } from './context/AppContext';
-import { useApp } from './hooks/useApp';
-import { AdminDashboard } from './pages/AdminDashboard';
+import { AuthProvider } from './context/AuthContext';
+import { UIProvider } from './context/UIContext';
+import { useAuth } from './hooks/useAuth';
 import { LoginPage } from './pages/LoginPage';
-import { StudentDashboard } from './pages/StudentDashboard';
-import type { UserRole } from './types';
+import { ProfessorCourseAssignmentsPage } from './pages/ProfessorCourseAssignmentsPage';
+import { ProfessorCoursesPage } from './pages/ProfessorCoursesPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { StudentCourseAssignmentsPage } from './pages/StudentCourseAssignmentsPage';
+import { StudentCoursesPage } from './pages/StudentCoursesPage';
+import { ProtectedRoute } from './routes/ProtectedRoute';
+import { RoleRoute } from './routes/RoleRoute';
 
-function getDefaultRoute(role: UserRole): string {
-  return role === 'admin' ? '/admin' : '/student';
-}
+function HomeRedirect() {
+  const { user, isInitializing } = useAuth();
 
-interface ProtectedRouteProps {
-  allowedRole: UserRole;
-  children: ReactNode;
-}
-
-function ProtectedRoute({ allowedRole, children }: ProtectedRouteProps) {
-  const { currentUser, isLoading } = useApp();
-
-  if (!currentUser) {
-    return <Navigate to="/login" replace />;
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Loading...
+        </p>
+      </div>
+    );
   }
 
-  if (currentUser.role !== allowedRole) {
-    return <Navigate to={getDefaultRoute(currentUser.role)} replace />;
-  }
-
-  return <AppLayout>{isLoading ? <LoadingState /> : children}</AppLayout>;
-}
-
-function AppRoutes() {
-  const { currentUser } = useApp();
-  const homeRoute = currentUser ? getDefaultRoute(currentUser.role) : '/login';
-
+  if (!user) return <Navigate to="/login" replace />;
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={
-          currentUser ? <Navigate to={homeRoute} replace /> : <LoginPage />
-        }
-      />
-      <Route
-        path="/student"
-        element={
-          <ProtectedRoute allowedRole="student">
-            <StudentDashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRole="admin">
-            <AdminDashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to={homeRoute} replace />} />
-    </Routes>
+    <Navigate
+      to={user.role === 'PROFESSOR' ? '/professor' : '/student'}
+      replace
+    />
   );
+}
+
+function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
+  const { user, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Loading...
+        </p>
+      </div>
+    );
+  }
+
+  if (user) {
+    return (
+      <Navigate
+        to={user.role === 'PROFESSOR' ? '/professor' : '/student'}
+        replace
+      />
+    );
+  }
+
+  return <>{children}</>;
 }
 
 export function App() {
   return (
     <ErrorBoundary>
-      <AppProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AppProvider>
+      <UIProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/login"
+                element={
+                  <PublicOnlyRoute>
+                    <LoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <PublicOnlyRoute>
+                    <RegisterPage />
+                  </PublicOnlyRoute>
+                }
+              />
+
+              <Route element={<ProtectedRoute />}>
+                <Route element={<RoleRoute allowedRole="PROFESSOR" />}>
+                  <Route
+                    path="/professor"
+                    element={
+                      <AppLayout>
+                        <ProfessorCoursesPage />
+                      </AppLayout>
+                    }
+                  />
+                  <Route
+                    path="/professor/courses/:courseId/assignments"
+                    element={
+                      <AppLayout>
+                        <ProfessorCourseAssignmentsPage />
+                      </AppLayout>
+                    }
+                  />
+                </Route>
+
+                <Route element={<RoleRoute allowedRole="STUDENT" />}>
+                  <Route
+                    path="/student"
+                    element={
+                      <AppLayout>
+                        <StudentCoursesPage />
+                      </AppLayout>
+                    }
+                  />
+                  <Route
+                    path="/student/courses/:courseId/assignments"
+                    element={
+                      <AppLayout>
+                        <StudentCourseAssignmentsPage />
+                      </AppLayout>
+                    }
+                  />
+                </Route>
+              </Route>
+
+              <Route path="*" element={<HomeRedirect />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </UIProvider>
     </ErrorBoundary>
   );
 }

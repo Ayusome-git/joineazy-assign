@@ -13,8 +13,8 @@ const STATUS_CONFIG: Record<
     Icon: typeof CheckCircle2;
   }
 > = {
-  submitted: {
-    label: 'Submitted',
+  acknowledged: {
+    label: 'Acknowledged',
     classes:
       'bg-green-50 text-green-700 border-green-200 dark:bg-green-950/50 dark:text-green-300 dark:border-green-800/70',
     Icon: CheckCircle2,
@@ -38,7 +38,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${classes}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${classes}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
