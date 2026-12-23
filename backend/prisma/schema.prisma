@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  PROFESSOR
+}
+
+enum SubmissionType {
+  INDIVIDUAL
+  GROUP
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  taughtCourses        Course[]                         @relation("ProfessorCourses")
+  enrollments          Enrollment[]
+  createdAssignments   Assignment[]                     @relation("CreatedAssignments")
+  ledGroups            Group[]                          @relation("GroupLeader")
+  groupMemberships     GroupMember[]
+  acknowledgements     AssignmentAcknowledgement[]
+  groupAcknowledgements GroupAssignmentAcknowledgement[] @relation("GroupAckBy")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  code        String   @unique
+  semester    String?
+  professorId String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  professor        User          @relation("ProfessorCourses", fields: [professorId], references: [id], onDelete: Cascade)
+  enrollments      Enrollment[]
+  assignments      Assignment[]
+  groups           Group[]
+  groupMemberships GroupMember[]
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+}
+
+model Assignment {
+  id             String         @id @default(cuid())
+  title          String
+  description    String
+  deadline       DateTime
+  oneDriveLink   String
+  submissionType SubmissionType @default(INDIVIDUAL)
+  courseId       String
+  createdById    String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  course                Course                           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdBy             User                             @relation("CreatedAssignments", fields: [createdById], references: [id], onDelete: Cascade)
+  acknowledgements      AssignmentAcknowledgement[]
+  groupAcknowledgements GroupAssignmentAcknowledgement[]
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  courseId  String
+  leaderId  String
+  createdAt DateTime @default(now())
+
+  course           Course                           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  leader           User                             @relation("GroupLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  members          GroupMember[]
+  acknowledgements GroupAssignmentAcknowledgement[]
+
+  @@unique([courseId, name])
+  @@unique([courseId, leaderId])
+}
+
+model GroupMember {
+  id        String   @id @default(cuid())
+  groupId   String
+  courseId  String
+  studentId String
+  joinedAt  DateTime @default(now())
+
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, studentId])
+  // Enforces business rule: a student may belong to only ONE group per course
+  @@unique([courseId, studentId])
+}
+
+model AssignmentAcknowledgement {
+  id             String   @id @default(cuid())
+  assignmentId   String
+  studentId      String
+  acknowledgedAt DateTime @default(now())
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, studentId])
+}
+
+model GroupAssignmentAcknowledgement {
+  id               String   @id @default(cuid())
+  assignmentId     String
+  groupId          String
+  acknowledgedById String
+  acknowledgedAt   DateTime @default(now())
+
+  assignment     Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  group          Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  acknowledgedBy User       @relation("GroupAckBy", fields: [acknowledgedById], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, groupId])
+}
