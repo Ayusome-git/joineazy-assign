@@ -11,17 +11,22 @@ export const app = express();
 
 const allowedOrigins = env.frontendUrl
   .split(',')
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+      if (!origin) {
         callback(null, true);
         return;
       }
-      callback(new Error('Not allowed by CORS'));
+      const normalized = origin.replace(/\/$/, '');
+      if (allowedOrigins.includes(normalized) || allowedOrigins.includes('*')) {
+        callback(null, true);
+        return;
+      }
+      callback(new Error(`Origin ${origin} is not allowed by CORS`));
     },
     credentials: true,
   })
