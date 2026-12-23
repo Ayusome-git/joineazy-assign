@@ -52,6 +52,17 @@ export async function fetchCourseStudents(
   return data;
 }
 
+export async function enrollStudentsRequest(
+  courseId: string,
+  studentIds: string[]
+): Promise<SimpleStudent[]> {
+  const { data } = await api.post<{ students: SimpleStudent[] }>(
+    `/professor/courses/${courseId}/enrollments`,
+    { studentIds }
+  );
+  return data.students;
+}
+
 export async function enrollStudentRequest(
   courseId: string,
   payload: { studentId?: string; email?: string }

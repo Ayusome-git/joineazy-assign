@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useUI } from '../../hooks/useUI';
 import { getApiErrorMessage } from '../../services/api';
 import {
-  enrollStudentRequest,
+  enrollStudentsRequest,
   fetchCourseStudents,
   unenrollStudentRequest,
   type SimpleStudent,
@@ -27,10 +27,10 @@ export function ManageEnrollmentsModal({
 
   const [enrolled, setEnrolled] = useState<SimpleStudent[]>([]);
   const [available, setAvailable] = useState<SimpleStudent[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedStudentId, setSelectedStudentId] = useState('');
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -47,7 +47,6 @@ export function ManageEnrollmentsModal({
         if (!active) return;
         setEnrolled(data.enrolledStudents);
         setAvailable(data.availableStudents);
-        setSelectedStudentId(data.availableStudents[0]?.id ?? '');
       })
       .catch((err) => {
         if (!active) return;
@@ -61,27 +60,49 @@ export function ManageEnrollmentsModal({
     };
   }, [courseId]);
 
-  const handleEnroll = async (e: React.FormEvent) => {
+  const toggleStudent = (studentId: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(studentId)
+        ? prev.filter((id) => id !== studentId)
+        : [...prev, studentId]
+    );
+    setError(null);
+  };
+
+  const handleSelectAll = () => {
+    setSelectedIds(available.map((s) => s.id));
+    setError(null);
+  };
+
+  const handleDeselectAll = () => {
+    setSelectedIds([]);
+  };
+
+  const handleEnrollSelected = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedStudentId) return;
+    if (selectedIds.length === 0) {
+      setError('Select at least one student to enroll.');
+      return;
+    }
+
     setIsBusy(true);
     setError(null);
     try {
-      const student = await enrollStudentRequest(courseId, {
-        studentId: selectedStudentId,
-      });
+      const added = await enrollStudentsRequest(courseId, selectedIds);
+      const addedSet = new Set(added.map((s) => s.id));
       setEnrolled((prev) =>
-        [...prev, student].sort((a, b) => a.name.localeCompare(b.name))
+        [...prev, ...added].sort((a, b) => a.name.localeCompare(b.name))
       );
-      setAvailable((prev) => {
-        const next = prev.filter((s) => s.id !== student.id);
-        setSelectedStudentId(next[0]?.id ?? '');
-        return next;
-      });
-      showToast(`Enrolled ${student.name}.`);
+      setAvailable((prev) => prev.filter((s) => !addedSet.has(s.id)));
+      setSelectedIds([]);
+      showToast(
+        added.length === 1
+          ? `Enrolled ${added[0].name}.`
+          : `Enrolled ${added.length} students.`
+      );
       onChanged();
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Unable to enroll student.'));
+      setError(getApiErrorMessage(err, 'Unable to enroll selected students.'));
     } finally {
       setIsBusy(false);
     }
@@ -93,13 +114,9 @@ export function ManageEnrollmentsModal({
     try {
       await unenrollStudentRequest(courseId, student.id);
       setEnrolled((prev) => prev.filter((s) => s.id !== student.id));
-      setAvailable((prev) => {
-        const next = [...prev, student].sort((a, b) =>
-          a.name.localeCompare(b.name)
-        );
-        if (!selectedStudentId) setSelectedStudentId(student.id);
-        return next;
-      });
+      setAvailable((prev) =>
+        [...prev, student].sort((a, b) => a.name.localeCompare(b.name))
+      );
       showToast(`Removed ${student.name} from course.`);
       onChanged();
     } catch (err) {
@@ -153,40 +170,88 @@ export function ManageEnrollmentsModal({
             </p>
           ) : (
             <>
-              {/* Enroll Student Form */}
-              <form onSubmit={(e) => void handleEnroll(e)} className="space-y-2">
-                <label
-                  htmlFor="enroll-student-select"
-                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
-                >
-                  Enroll a student
-                </label>
+              {/* Bulk Enroll Checklist */}
+              <form
+                onSubmit={(e) => void handleEnrollSelected(e)}
+                className="space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                    Enroll students
+                  </span>
+                  {available.length > 0 && (
+                    <div className="flex items-center gap-3 text-xs">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {selectedIds.length} selected
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSelectAll}
+                        disabled={isBusy || selectedIds.length === available.length}
+                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40 cursor-pointer"
+                      >
+                        Select all
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeselectAll}
+                        disabled={isBusy || selectedIds.length === 0}
+                        className="font-medium text-slate-600 dark:text-slate-400 hover:underline disabled:opacity-40 cursor-pointer"
+                      >
+                        Deselect all
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 {available.length === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     All registered students are already enrolled in this course.
                   </p>
                 ) : (
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <select
-                      id="enroll-student-select"
-                      value={selectedStudentId}
-                      onChange={(e) => setSelectedStudentId(e.target.value)}
-                      className="flex-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
-                    >
-                      {available.map((student) => (
-                        <option key={student.id} value={student.id}>
-                          {student.name} ({student.email})
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="submit"
-                      disabled={isBusy || !selectedStudentId}
-                      className="rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
-                    >
-                      Enroll
-                    </button>
-                  </div>
+                  <>
+                    <div className="max-h-48 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 rounded-md border border-slate-200 dark:border-slate-800">
+                      {available.map((student) => {
+                        const checked = selectedIds.includes(student.id);
+                        return (
+                          <label
+                            key={student.id}
+                            className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={isBusy}
+                              onChange={() => toggleStudent(student.id)}
+                              className="h-4 w-4 rounded accent-blue-600 cursor-pointer"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                                {student.name}
+                              </p>
+                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                {student.email}
+                              </p>
+                            </div>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={isBusy || selectedIds.length === 0}
+                        className="rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-4 py-2 text-sm font-medium text-white cursor-pointer"
+                      >
+                        {isBusy
+                          ? 'Enrolling...'
+                          : selectedIds.length > 0
+                          ? `Enroll selected (${selectedIds.length})`
+                          : 'Enroll selected'}
+                      </button>
+                    </div>
+                  </>
                 )}
               </form>
 

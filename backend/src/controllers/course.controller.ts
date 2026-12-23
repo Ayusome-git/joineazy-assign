@@ -4,6 +4,7 @@ import {
   createCourse,
   deleteCourse,
   enrollStudentInCourse,
+  enrollStudentsInCourse,
   getCourseStudents,
   getProfessorCourseById,
   getProfessorCourses,
@@ -60,11 +61,20 @@ export const deleteCourseController = asyncHandler(
 const enrollStudentSchema = z
   .object({
     studentId: z.string().min(1).optional(),
+    studentIds: z.array(z.string().min(1)).min(1).optional(),
     email: z.string().trim().email('Please enter a valid email.').optional(),
   })
-  .refine((data) => Boolean(data.studentId || data.email), {
-    message: 'Provide a studentId or email to enroll.',
-  });
+  .refine(
+    (data) =>
+      Boolean(
+        data.studentId ||
+          data.email ||
+          (data.studentIds && data.studentIds.length > 0)
+      ),
+    {
+      message: 'Provide studentIds, studentId, or email to enroll.',
+    }
+  );
 
 export const listCourseStudentsController = asyncHandler(
   async (req: Request, res: Response) => {
@@ -79,6 +89,15 @@ export const listCourseStudentsController = asyncHandler(
 export const enrollStudentController = asyncHandler(
   async (req: Request, res: Response) => {
     const parsed = enrollStudentSchema.parse(req.body);
+    if (parsed.studentIds && parsed.studentIds.length > 0) {
+      const students = await enrollStudentsInCourse(
+        req.user!.userId,
+        req.params.courseId,
+        parsed.studentIds
+      );
+      res.status(201).json({ students });
+      return;
+    }
     const student = await enrollStudentInCourse(
       req.user!.userId,
       req.params.courseId,

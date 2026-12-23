@@ -171,6 +171,39 @@ export async function getCourseStudents(professorId: string, courseId: string) {
   };
 }
 
+export async function enrollStudentsInCourse(
+  professorId: string,
+  courseId: string,
+  studentIds: string[]
+) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true },
+  });
+  if (!course) throw new AppError('Course not found.', 404);
+  if (course.professorId !== professorId) {
+    throw new AppError('You do not have permission to modify enrollments.', 403);
+  }
+
+  const uniqueIds = Array.from(new Set(studentIds));
+  const validStudents = await prisma.user.findMany({
+    where: { id: { in: uniqueIds }, role: 'STUDENT' },
+    select: { id: true, name: true, email: true },
+    orderBy: { name: 'asc' },
+  });
+
+  if (validStudents.length === 0) {
+    throw new AppError('No valid student accounts found to enroll.', 404);
+  }
+
+  await prisma.enrollment.createMany({
+    data: validStudents.map((s) => ({ studentId: s.id, courseId })),
+    skipDuplicates: true,
+  });
+
+  return validStudents;
+}
+
 export async function enrollStudentInCourse(
   professorId: string,
   courseId: string,
