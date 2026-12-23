@@ -1,0 +1,257 @@
+import { useEffect, useId, useState } from 'react';
+import { X } from 'lucide-react';
+import { useUI } from '../../hooks/useUI';
+import { getApiErrorMessage } from '../../services/api';
+import {
+  enrollStudentRequest,
+  fetchCourseStudents,
+  unenrollStudentRequest,
+  type SimpleStudent,
+} from '../../services/course.service';
+
+interface ManageEnrollmentsModalProps {
+  courseId: string;
+  courseName: string;
+  onChanged: () => void;
+  onClose: () => void;
+}
+
+export function ManageEnrollmentsModal({
+  courseId,
+  courseName,
+  onChanged,
+  onClose,
+}: ManageEnrollmentsModalProps) {
+  const titleId = useId();
+  const { showToast } = useUI();
+
+  const [enrolled, setEnrolled] = useState<SimpleStudent[]>([]);
+  const [available, setAvailable] = useState<SimpleStudent[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedStudentId, setSelectedStudentId] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isBusy) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isBusy, onClose]);
+
+  useEffect(() => {
+    let active = true;
+    fetchCourseStudents(courseId)
+      .then((data) => {
+        if (!active) return;
+        setEnrolled(data.enrolledStudents);
+        setAvailable(data.availableStudents);
+        setSelectedStudentId(data.availableStudents[0]?.id ?? '');
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(getApiErrorMessage(err, 'Unable to load students.'));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [courseId]);
+
+  const handleEnroll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedStudentId) return;
+    setIsBusy(true);
+    setError(null);
+    try {
+      const student = await enrollStudentRequest(courseId, {
+        studentId: selectedStudentId,
+      });
+      setEnrolled((prev) =>
+        [...prev, student].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      setAvailable((prev) => {
+        const next = prev.filter((s) => s.id !== student.id);
+        setSelectedStudentId(next[0]?.id ?? '');
+        return next;
+      });
+      showToast(`Enrolled ${student.name}.`);
+      onChanged();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to enroll student.'));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleRemove = async (student: SimpleStudent) => {
+    setIsBusy(true);
+    setError(null);
+    try {
+      await unenrollStudentRequest(courseId, student.id);
+      setEnrolled((prev) => prev.filter((s) => s.id !== student.id));
+      setAvailable((prev) => {
+        const next = [...prev, student].sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+        if (!selectedStudentId) setSelectedStudentId(student.id);
+        return next;
+      });
+      showToast(`Removed ${student.name} from course.`);
+      onChanged();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to remove student.'));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50"
+      onClick={() => {
+        if (!isBusy) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg max-h-[90vh] flex flex-col rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
+          <div>
+            <h2
+              id={titleId}
+              className="text-base font-semibold text-slate-900 dark:text-slate-100"
+            >
+              Manage Students
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              {courseName}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isBusy}
+            aria-label="Close modal"
+            className="rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="overflow-y-auto px-5 py-4 space-y-5">
+          {isLoading ? (
+            <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading students...
+            </p>
+          ) : (
+            <>
+              {/* Enroll Student Form */}
+              <form onSubmit={(e) => void handleEnroll(e)} className="space-y-2">
+                <label
+                  htmlFor="enroll-student-select"
+                  className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+                >
+                  Enroll a student
+                </label>
+                {available.length === 0 ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    All registered students are already enrolled in this course.
+                  </p>
+                ) : (
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      id="enroll-student-select"
+                      value={selectedStudentId}
+                      onChange={(e) => setSelectedStudentId(e.target.value)}
+                      className="flex-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                    >
+                      {available.map((student) => (
+                        <option key={student.id} value={student.id}>
+                          {student.name} ({student.email})
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="submit"
+                      disabled={isBusy || !selectedStudentId}
+                      className="rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
+                    >
+                      Enroll
+                    </button>
+                  </div>
+                )}
+              </form>
+
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-md border border-red-200 dark:border-red-900/70 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs text-red-700 dark:text-red-300"
+                >
+                  {error}
+                </p>
+              )}
+
+              {/* Enrolled List */}
+              <div className="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4">
+                <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Enrolled Students ({enrolled.length})
+                </h3>
+
+                {enrolled.length === 0 ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
+                    No students enrolled yet.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-md border border-slate-200 dark:border-slate-800">
+                    {enrolled.map((student) => (
+                      <li
+                        key={student.id}
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+                            {student.name}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            {student.email}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleRemove(student)}
+                          aria-label={`Remove ${student.name}`}
+                          className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-50 cursor-pointer shrink-0"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex justify-end border-t border-slate-200 dark:border-slate-800 px-5 py-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-1.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

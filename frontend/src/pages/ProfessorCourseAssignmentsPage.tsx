@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, Plus } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Plus, Users } from 'lucide-react';
 import { CourseAssignmentFormModal } from '../components/assignments/CourseAssignmentFormModal';
 import { TrackingModal } from '../components/assignments/TrackingModal';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -8,6 +8,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { LoadingState } from '../components/common/LoadingState';
 import { ProgressBar } from '../components/common/ProgressBar';
 import { SearchInput } from '../components/common/SearchInput';
+import { ManageEnrollmentsModal } from '../components/courses/ManageEnrollmentsModal';
 import { useUI } from '../hooks/useUI';
 import { getApiErrorMessage } from '../services/api';
 import {
@@ -39,6 +40,7 @@ export function ProfessorCourseAssignmentsPage() {
   const [typeFilter, setTypeFilter] = useState<'ALL' | SubmissionType>('ALL');
 
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isStudentsOpen, setIsStudentsOpen] = useState(false);
   const [editingAssignment, setEditingAssignment] =
     useState<ProfessorAssignment | null>(null);
   const [deletingAssignment, setDeletingAssignment] =
@@ -147,17 +149,27 @@ export function ProfessorCourseAssignmentsPage() {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditingAssignment(null);
-              setIsFormOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            New assignment
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsStudentsOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 cursor-pointer"
+            >
+              <Users className="h-4 w-4" aria-hidden="true" />
+              Manage students
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingAssignment(null);
+                setIsFormOpen(true);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-2 text-sm font-medium text-white cursor-pointer"
+            >
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              New assignment
+            </button>
+          </div>
         </div>
       </div>
 
@@ -337,6 +349,15 @@ export function ProfessorCourseAssignmentsPage() {
           key={trackingAssignmentId}
           assignmentId={trackingAssignmentId}
           onClose={() => setTrackingAssignmentId(null)}
+        />
+      )}
+
+      {isStudentsOpen && course && (
+        <ManageEnrollmentsModal
+          courseId={course.id}
+          courseName={`${course.name} (${course.code})`}
+          onChanged={() => void load()}
+          onClose={() => setIsStudentsOpen(false)}
         />
       )}
 

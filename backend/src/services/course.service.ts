@@ -142,6 +142,101 @@ export async function deleteCourse(professorId: string, courseId: string) {
   await prisma.course.delete({ where: { id: courseId } });
 }
 
+export async function getCourseStudents(professorId: string, courseId: string) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true },
+  });
+  if (!course) throw new AppError('Course not found.', 404);
+  if (course.professorId !== professorId) {
+    throw new AppError('You do not have access to this course.', 403);
+  }
+
+  const [allStudents, enrollments] = await Promise.all([
+    prisma.user.findMany({
+      where: { role: 'STUDENT' },
+      select: { id: true, name: true, email: true },
+      orderBy: { name: 'asc' },
+    }),
+    prisma.enrollment.findMany({
+      where: { courseId },
+      select: { studentId: true },
+    }),
+  ]);
+
+  const enrolledSet = new Set(enrollments.map((e) => e.studentId));
+  return {
+    enrolledStudents: allStudents.filter((s) => enrolledSet.has(s.id)),
+    availableStudents: allStudents.filter((s) => !enrolledSet.has(s.id)),
+  };
+}
+
+export async function enrollStudentInCourse(
+  professorId: string,
+  courseId: string,
+  input: { studentId?: string; email?: string }
+) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true },
+  });
+  if (!course) throw new AppError('Course not found.', 404);
+  if (course.professorId !== professorId) {
+    throw new AppError('You do not have permission to modify enrollments.', 403);
+  }
+
+  const student = input.studentId
+    ? await prisma.user.findFirst({
+        where: { id: input.studentId, role: 'STUDENT' },
+        select: { id: true, name: true, email: true },
+      })
+    : input.email
+    ? await prisma.user.findFirst({
+        where: { email: input.email.trim().toLowerCase(), role: 'STUDENT' },
+        select: { id: true, name: true, email: true },
+      })
+    : null;
+
+  if (!student) {
+    throw new AppError('Student account not found.', 404);
+  }
+
+  const existing = await prisma.enrollment.findUnique({
+    where: { studentId_courseId: { studentId: student.id, courseId } },
+    select: { id: true },
+  });
+
+  if (existing) {
+    throw new AppError('This student is already enrolled in this course.', 409);
+  }
+
+  await prisma.enrollment.create({
+    data: { studentId: student.id, courseId },
+  });
+
+  return student;
+}
+
+export async function unenrollStudentFromCourse(
+  professorId: string,
+  courseId: string,
+  studentId: string
+) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true },
+  });
+  if (!course) throw new AppError('Course not found.', 404);
+  if (course.professorId !== professorId) {
+    throw new AppError('You do not have permission to modify enrollments.', 403);
+  }
+
+  await prisma.$transaction([
+    prisma.groupMember.deleteMany({ where: { courseId, studentId } }),
+    prisma.enrollment.deleteMany({ where: { courseId, studentId } }),
+  ]);
+}
+
 export async function getProfessorCourses(professorId: string) {
   const courses = await prisma.course.findMany({
     where: { professorId },

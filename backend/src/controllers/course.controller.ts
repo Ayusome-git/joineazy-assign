@@ -3,10 +3,13 @@ import { z } from 'zod';
 import {
   createCourse,
   deleteCourse,
+  enrollStudentInCourse,
+  getCourseStudents,
   getProfessorCourseById,
   getProfessorCourses,
   getStudentCourseById,
   getStudentCourses,
+  unenrollStudentFromCourse,
   updateCourse,
 } from '../services/course.service';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -50,6 +53,48 @@ export const updateCourseController = asyncHandler(
 export const deleteCourseController = asyncHandler(
   async (req: Request, res: Response) => {
     await deleteCourse(req.user!.userId, req.params.courseId);
+    res.status(204).send();
+  }
+);
+
+const enrollStudentSchema = z
+  .object({
+    studentId: z.string().min(1).optional(),
+    email: z.string().trim().email('Please enter a valid email.').optional(),
+  })
+  .refine((data) => Boolean(data.studentId || data.email), {
+    message: 'Provide a studentId or email to enroll.',
+  });
+
+export const listCourseStudentsController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const result = await getCourseStudents(
+      req.user!.userId,
+      req.params.courseId
+    );
+    res.json(result);
+  }
+);
+
+export const enrollStudentController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const parsed = enrollStudentSchema.parse(req.body);
+    const student = await enrollStudentInCourse(
+      req.user!.userId,
+      req.params.courseId,
+      parsed
+    );
+    res.status(201).json({ student });
+  }
+);
+
+export const unenrollStudentController = asyncHandler(
+  async (req: Request, res: Response) => {
+    await unenrollStudentFromCourse(
+      req.user!.userId,
+      req.params.courseId,
+      req.params.studentId
+    );
     res.status(204).send();
   }
 );

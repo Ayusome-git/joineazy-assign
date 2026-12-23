@@ -32,6 +32,44 @@ export async function deleteCourseRequest(courseId: string): Promise<void> {
   await api.delete(`/professor/courses/${courseId}`);
 }
 
+export interface SimpleStudent {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface CourseStudentsResponse {
+  enrolledStudents: SimpleStudent[];
+  availableStudents: SimpleStudent[];
+}
+
+export async function fetchCourseStudents(
+  courseId: string
+): Promise<CourseStudentsResponse> {
+  const { data } = await api.get<CourseStudentsResponse>(
+    `/professor/courses/${courseId}/students`
+  );
+  return data;
+}
+
+export async function enrollStudentRequest(
+  courseId: string,
+  payload: { studentId?: string; email?: string }
+): Promise<SimpleStudent> {
+  const { data } = await api.post<{ student: SimpleStudent }>(
+    `/professor/courses/${courseId}/enrollments`,
+    payload
+  );
+  return data.student;
+}
+
+export async function unenrollStudentRequest(
+  courseId: string,
+  studentId: string
+): Promise<void> {
+  await api.delete(`/professor/courses/${courseId}/enrollments/${studentId}`);
+}
+
 export async function fetchProfessorCourses(): Promise<CourseSummary[]> {
   const { data } = await api.get<{ courses: CourseSummary[] }>(
     '/professor/courses'
