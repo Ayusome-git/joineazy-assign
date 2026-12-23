@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUI } from '../../hooks/useUI';
 import { getApiErrorMessage } from '../../services/api';
@@ -8,6 +8,7 @@ import {
   unenrollStudentRequest,
   type SimpleStudent,
 } from '../../services/course.service';
+import { SearchInput } from '../common/SearchInput';
 
 interface ManageEnrollmentsModalProps {
   courseId: string;
@@ -28,6 +29,7 @@ export function ManageEnrollmentsModal({
   const [enrolled, setEnrolled] = useState<SimpleStudent[]>([]);
   const [available, setAvailable] = useState<SimpleStudent[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,8 +71,29 @@ export function ManageEnrollmentsModal({
     setError(null);
   };
 
+  const filteredAvailable = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return available;
+    return available.filter(
+      (s) =>
+        s.name.toLowerCase().includes(query) ||
+        s.email.toLowerCase().includes(query)
+    );
+  }, [available, search]);
+
+  const filteredEnrolled = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return enrolled;
+    return enrolled.filter(
+      (s) =>
+        s.name.toLowerCase().includes(query) ||
+        s.email.toLowerCase().includes(query)
+    );
+  }, [enrolled, search]);
+
   const handleSelectAll = () => {
-    setSelectedIds(available.map((s) => s.id));
+    const visibleIds = filteredAvailable.map((s) => s.id);
+    setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
     setError(null);
   };
 
@@ -170,6 +193,13 @@ export function ManageEnrollmentsModal({
             </p>
           ) : (
             <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Search students by name or email..."
+                ariaLabel="Search students"
+              />
+
               {/* Bulk Enroll Checklist */}
               <form
                 onSubmit={(e) => void handleEnrollSelected(e)}
@@ -179,7 +209,7 @@ export function ManageEnrollmentsModal({
                   <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
                     Enroll students
                   </span>
-                  {available.length > 0 && (
+                  {filteredAvailable.length > 0 && (
                     <div className="flex items-center gap-3 text-xs">
                       <span className="text-slate-500 dark:text-slate-400">
                         {selectedIds.length} selected
@@ -187,7 +217,12 @@ export function ManageEnrollmentsModal({
                       <button
                         type="button"
                         onClick={handleSelectAll}
-                        disabled={isBusy || selectedIds.length === available.length}
+                        disabled={
+                          isBusy ||
+                          filteredAvailable.every((s) =>
+                            selectedIds.includes(s.id)
+                          )
+                        }
                         className="font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-40 cursor-pointer"
                       >
                         Select all
@@ -208,10 +243,14 @@ export function ManageEnrollmentsModal({
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     All registered students are already enrolled in this course.
                   </p>
+                ) : filteredAvailable.length === 0 ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    No available students match &ldquo;{search}&rdquo;.
+                  </p>
                 ) : (
                   <>
                     <div className="max-h-48 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800 rounded-md border border-slate-200 dark:border-slate-800">
-                      {available.map((student) => {
+                      {filteredAvailable.map((student) => {
                         const checked = selectedIds.includes(student.id);
                         return (
                           <label
@@ -274,9 +313,13 @@ export function ManageEnrollmentsModal({
                   <p className="text-sm text-slate-500 dark:text-slate-400 py-2">
                     No students enrolled yet.
                   </p>
+                ) : filteredEnrolled.length === 0 ? (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                    No enrolled students match &ldquo;{search}&rdquo;.
+                  </p>
                 ) : (
                   <ul className="divide-y divide-slate-200 dark:divide-slate-800 rounded-md border border-slate-200 dark:border-slate-800">
-                    {enrolled.map((student) => (
+                    {filteredEnrolled.map((student) => (
                       <li
                         key={student.id}
                         className="flex items-center justify-between gap-3 px-3.5 py-2.5"
