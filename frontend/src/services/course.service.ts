@@ -1,6 +1,22 @@
 import type { CourseSummary } from '../types';
 import { api } from './api';
 
+export interface CreateCoursePayload {
+  name: string;
+  code: string;
+  semester?: string;
+}
+
+export async function createCourseRequest(
+  payload: CreateCoursePayload
+): Promise<CourseSummary> {
+  const { data } = await api.post<{ course: CourseSummary }>(
+    '/professor/courses',
+    payload
+  );
+  return data.course;
+}
+
 export async function fetchProfessorCourses(): Promise<CourseSummary[]> {
   const { data } = await api.get<{ courses: CourseSummary[] }>(
     '/professor/courses'

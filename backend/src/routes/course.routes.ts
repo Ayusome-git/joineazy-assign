@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  createCourseController,
   getProfessorCourse,
   getStudentCourse,
   listProfessorCourses,
@@ -10,6 +11,12 @@ import { requireRole } from '../middleware/role.middleware';
 
 const router = Router();
 
+router.post(
+  '/professor/courses',
+  authenticate,
+  requireRole('PROFESSOR'),
+  createCourseController
+);
 router.get(
   '/professor/courses',
   authenticate,

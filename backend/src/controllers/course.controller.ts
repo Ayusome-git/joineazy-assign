@@ -1,11 +1,35 @@
 import { Request, Response } from 'express';
+import { z } from 'zod';
 import {
+  createCourse,
   getProfessorCourseById,
   getProfessorCourses,
   getStudentCourseById,
   getStudentCourses,
 } from '../services/course.service';
 import { asyncHandler } from '../utils/asyncHandler';
+
+const createCourseSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Course name must be at least 2 characters.')
+    .max(120, 'Course name must be 120 characters or fewer.'),
+  code: z
+    .string()
+    .trim()
+    .min(2, 'Course code must be at least 2 characters.')
+    .max(24, 'Course code must be 24 characters or fewer.'),
+  semester: z.string().trim().max(40).optional(),
+});
+
+export const createCourseController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const parsed = createCourseSchema.parse(req.body);
+    const course = await createCourse(req.user!.userId, parsed);
+    res.status(201).json({ course });
+  }
+);
 
 export const listProfessorCourses = asyncHandler(
   async (req: Request, res: Response) => {

@@ -2,6 +2,61 @@ import { SubmissionType } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/error.middleware';
 
+export interface CreateCourseInput {
+  name: string;
+  code: string;
+  semester?: string;
+}
+
+export async function createCourse(
+  professorId: string,
+  input: CreateCourseInput
+) {
+  const normalizedCode = input.code.trim().toUpperCase();
+
+  const existing = await prisma.course.findUnique({
+    where: { code: normalizedCode },
+    select: { id: true },
+  });
+
+  if (existing) {
+    throw new AppError('A course with this code already exists.', 409);
+  }
+
+  const course = await prisma.course.create({
+    data: {
+      name: input.name.trim(),
+      code: normalizedCode,
+      semester: input.semester?.trim() || null,
+      professorId,
+    },
+    include: {
+      professor: {
+        select: { id: true, name: true, email: true },
+      },
+      _count: {
+        select: {
+          enrollments: true,
+          assignments: true,
+          groups: true,
+        },
+      },
+    },
+  });
+
+  return {
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    professor: course.professor,
+    studentCount: course._count.enrollments,
+    assignmentCount: course._count.assignments,
+    groupCount: course._count.groups,
+    createdAt: course.createdAt,
+  };
+}
+
 export async function getProfessorCourses(professorId: string) {
   const courses = await prisma.course.findMany({
     where: { professorId },
