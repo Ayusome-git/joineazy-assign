@@ -1,4 +1,4 @@
-import cors from 'cors';
+import cors, { type CorsOptions } from 'cors';
 import express from 'express';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware';
@@ -14,23 +14,35 @@ const allowedOrigins = env.frontendUrl
   .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) {
-        callback(null, true);
-        return;
-      }
-      const normalized = origin.replace(/\/$/, '');
-      if (allowedOrigins.includes(normalized) || allowedOrigins.includes('*')) {
-        callback(null, true);
-        return;
-      }
-      callback(new Error(`Origin ${origin} is not allowed by CORS`));
-    },
-    credentials: true,
-  })
-);
+const corsOptions: CorsOptions = {
+  origin: (origin, callback) => {
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const normalized = origin.replace(/\/$/, '');
+    const isExplicitlyAllowed =
+      allowedOrigins.includes(normalized) || allowedOrigins.includes('*');
+
+    if (isExplicitlyAllowed) {
+      callback(null, true);
+      return;
+    }
+
+    console.warn(
+      `CORS blocked origin: "${origin}". Allowed FRONTEND_URL origins: ${JSON.stringify(
+        allowedOrigins
+      )}`
+    );
+    callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 app.use(express.json());
 
