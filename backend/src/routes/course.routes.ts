@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import {
   createCourseController,
+  deleteCourseController,
   getProfessorCourse,
   getStudentCourse,
   listProfessorCourses,
   listStudentCourses,
+  updateCourseController,
 } from '../controllers/course.controller';
 import { authenticate } from '../middleware/auth.middleware';
 import { requireRole } from '../middleware/role.middleware';
@@ -28,6 +30,18 @@ router.get(
   authenticate,
   requireRole('PROFESSOR'),
   getProfessorCourse
+);
+router.put(
+  '/professor/courses/:courseId',
+  authenticate,
+  requireRole('PROFESSOR'),
+  updateCourseController
+);
+router.delete(
+  '/professor/courses/:courseId',
+  authenticate,
+  requireRole('PROFESSOR'),
+  deleteCourseController
 );
 
 router.get(

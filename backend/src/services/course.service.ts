@@ -57,6 +57,91 @@ export async function createCourse(
   };
 }
 
+export type UpdateCourseInput = Partial<CreateCourseInput>;
+
+export async function updateCourse(
+  professorId: string,
+  courseId: string,
+  input: UpdateCourseInput
+) {
+  const existing = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true, code: true },
+  });
+
+  if (!existing) {
+    throw new AppError('Course not found.', 404);
+  }
+  if (existing.professorId !== professorId) {
+    throw new AppError('You do not have permission to edit this course.', 403);
+  }
+
+  let normalizedCode: string | undefined;
+  if (input.code !== undefined) {
+    normalizedCode = input.code.trim().toUpperCase();
+    if (normalizedCode !== existing.code) {
+      const duplicate = await prisma.course.findUnique({
+        where: { code: normalizedCode },
+        select: { id: true },
+      });
+      if (duplicate) {
+        throw new AppError('A course with this code already exists.', 409);
+      }
+    }
+  }
+
+  const course = await prisma.course.update({
+    where: { id: courseId },
+    data: {
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(normalizedCode !== undefined ? { code: normalizedCode } : {}),
+      ...(input.semester !== undefined
+        ? { semester: input.semester.trim() || null }
+        : {}),
+    },
+    include: {
+      professor: {
+        select: { id: true, name: true, email: true },
+      },
+      _count: {
+        select: {
+          enrollments: true,
+          assignments: true,
+          groups: true,
+        },
+      },
+    },
+  });
+
+  return {
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    professor: course.professor,
+    studentCount: course._count.enrollments,
+    assignmentCount: course._count.assignments,
+    groupCount: course._count.groups,
+    createdAt: course.createdAt,
+  };
+}
+
+export async function deleteCourse(professorId: string, courseId: string) {
+  const existing = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, professorId: true },
+  });
+
+  if (!existing) {
+    throw new AppError('Course not found.', 404);
+  }
+  if (existing.professorId !== professorId) {
+    throw new AppError('You do not have permission to delete this course.', 403);
+  }
+
+  await prisma.course.delete({ where: { id: courseId } });
+}
+
 export async function getProfessorCourses(professorId: string) {
   const courses = await prisma.course.findMany({
     where: { professorId },

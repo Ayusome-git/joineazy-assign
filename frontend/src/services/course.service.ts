@@ -17,6 +17,21 @@ export async function createCourseRequest(
   return data.course;
 }
 
+export async function updateCourseRequest(
+  courseId: string,
+  payload: Partial<CreateCoursePayload>
+): Promise<CourseSummary> {
+  const { data } = await api.put<{ course: CourseSummary }>(
+    `/professor/courses/${courseId}`,
+    payload
+  );
+  return data.course;
+}
+
+export async function deleteCourseRequest(courseId: string): Promise<void> {
+  await api.delete(`/professor/courses/${courseId}`);
+}
+
 export async function fetchProfessorCourses(): Promise<CourseSummary[]> {
   const { data } = await api.get<{ courses: CourseSummary[] }>(
     '/professor/courses'

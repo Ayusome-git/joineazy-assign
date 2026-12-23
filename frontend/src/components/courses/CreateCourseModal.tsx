@@ -2,22 +2,26 @@ import { useEffect, useId, useState } from 'react';
 import { X } from 'lucide-react';
 import { getApiErrorMessage } from '../../services/api';
 import type { CreateCoursePayload } from '../../services/course.service';
+import type { CourseSummary } from '../../types';
 
 interface CreateCourseModalProps {
+  initialCourse?: CourseSummary | null;
   isBusy: boolean;
   onSubmit: (payload: CreateCoursePayload) => Promise<void>;
   onClose: () => void;
 }
 
 export function CreateCourseModal({
+  initialCourse,
   isBusy,
   onSubmit,
   onClose,
 }: CreateCourseModalProps) {
   const titleId = useId();
-  const [name, setName] = useState('');
-  const [code, setCode] = useState('');
-  const [semester, setSemester] = useState('');
+  const isEditing = Boolean(initialCourse);
+  const [name, setName] = useState(() => initialCourse?.name ?? '');
+  const [code, setCode] = useState(() => initialCourse?.code ?? '');
+  const [semester, setSemester] = useState(() => initialCourse?.semester ?? '');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,11 +51,16 @@ export function CreateCourseModal({
       await onSubmit({
         name: trimmedName,
         code: trimmedCode.toUpperCase(),
-        semester: semester.trim() || undefined,
+        semester: semester.trim(),
       });
       onClose();
     } catch (err) {
-      setError(getApiErrorMessage(err, 'Unable to create course.'));
+      setError(
+        getApiErrorMessage(
+          err,
+          isEditing ? 'Unable to update course.' : 'Unable to create course.'
+        )
+      );
     }
   };
 
@@ -77,7 +86,7 @@ export function CreateCourseModal({
             id={titleId}
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
           >
-            Create Course
+            {isEditing ? 'Edit Course' : 'Create Course'}
           </h2>
           <button
             type="button"
@@ -174,7 +183,11 @@ export function CreateCourseModal({
               disabled={isBusy}
               className="rounded-md bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 cursor-pointer"
             >
-              {isBusy ? 'Creating...' : 'Create Course'}
+              {isBusy
+                ? 'Saving...'
+                : isEditing
+                ? 'Save Changes'
+                : 'Create Course'}
             </button>
           </div>
         </form>

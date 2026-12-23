@@ -2,10 +2,12 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import {
   createCourse,
+  deleteCourse,
   getProfessorCourseById,
   getProfessorCourses,
   getStudentCourseById,
   getStudentCourses,
+  updateCourse,
 } from '../services/course.service';
 import { asyncHandler } from '../utils/asyncHandler';
 
@@ -23,11 +25,32 @@ const createCourseSchema = z.object({
   semester: z.string().trim().max(40).optional(),
 });
 
+const updateCourseSchema = createCourseSchema.partial();
+
 export const createCourseController = asyncHandler(
   async (req: Request, res: Response) => {
     const parsed = createCourseSchema.parse(req.body);
     const course = await createCourse(req.user!.userId, parsed);
     res.status(201).json({ course });
+  }
+);
+
+export const updateCourseController = asyncHandler(
+  async (req: Request, res: Response) => {
+    const parsed = updateCourseSchema.parse(req.body);
+    const course = await updateCourse(
+      req.user!.userId,
+      req.params.courseId,
+      parsed
+    );
+    res.json({ course });
+  }
+);
+
+export const deleteCourseController = asyncHandler(
+  async (req: Request, res: Response) => {
+    await deleteCourse(req.user!.userId, req.params.courseId);
+    res.status(204).send();
   }
 );
 

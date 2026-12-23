@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
-import { CourseCard } from '../components/courses/CourseCard';
-import { CreateCourseModal } from '../components/courses/CreateCourseModal';
+import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
 import { LoadingState } from '../components/common/LoadingState';
+import { CourseCard } from '../components/courses/CourseCard';
+import { CreateCourseModal } from '../components/courses/CreateCourseModal';
 import { useUI } from '../hooks/useUI';
 import { getApiErrorMessage } from '../services/api';
 import {
   createCourseRequest,
+  deleteCourseRequest,
   fetchProfessorCourses,
+  updateCourseRequest,
   type CreateCoursePayload,
 } from '../services/course.service';
 import type { CourseSummary } from '../types';
@@ -19,7 +22,10 @@ export function ProfessorCoursesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<CourseSummary | null>(null);
+  const [deletingCourse, setDeletingCourse] = useState<CourseSummary | null>(null);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -38,12 +44,35 @@ export function ProfessorCoursesPage() {
     void load();
   }, [load]);
 
-  const handleCreateCourse = async (payload: CreateCoursePayload) => {
+  const handleSaveCourse = async (payload: CreateCoursePayload) => {
     setIsBusy(true);
     try {
-      const created = await createCourseRequest(payload);
-      setCourses((prev) => [created, ...prev]);
-      showToast(`Course "${created.name}" created.`);
+      if (editingCourse) {
+        const updated = await updateCourseRequest(editingCourse.id, payload);
+        setCourses((prev) =>
+          prev.map((c) => (c.id === updated.id ? updated : c))
+        );
+        showToast(`Course "${updated.name}" updated.`);
+      } else {
+        const created = await createCourseRequest(payload);
+        setCourses((prev) => [created, ...prev]);
+        showToast(`Course "${created.name}" created.`);
+      }
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingCourse) return;
+    setIsBusy(true);
+    try {
+      await deleteCourseRequest(deletingCourse.id);
+      setCourses((prev) => prev.filter((c) => c.id !== deletingCourse.id));
+      showToast(`Course "${deletingCourse.name}" deleted.`);
+      setDeletingCourse(null);
+    } catch (err) {
+      showToast(getApiErrorMessage(err, 'Unable to delete course.'), 'error');
     } finally {
       setIsBusy(false);
     }
@@ -63,7 +92,10 @@ export function ProfessorCoursesPage() {
 
         <button
           type="button"
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => {
+            setEditingCourse(null);
+            setIsFormOpen(true);
+          }}
           className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 hover:bg-blue-700 px-3.5 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -94,7 +126,10 @@ export function ProfessorCoursesPage() {
           action={
             <button
               type="button"
-              onClick={() => setIsCreateOpen(true)}
+              onClick={() => {
+                setEditingCourse(null);
+                setIsFormOpen(true);
+              }}
               className="rounded-md bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-medium text-white cursor-pointer"
             >
               Create course
@@ -109,18 +144,44 @@ export function ProfessorCoursesPage() {
               course={course}
               role="PROFESSOR"
               to={`/professor/courses/${course.id}/assignments`}
+              onEdit={(c) => {
+                setEditingCourse(c);
+                setIsFormOpen(true);
+              }}
+              onDelete={setDeletingCourse}
             />
           ))}
         </div>
       )}
 
-      {isCreateOpen && (
+      {isFormOpen && (
         <CreateCourseModal
+          key={editingCourse?.id ?? 'new'}
+          initialCourse={editingCourse}
           isBusy={isBusy}
-          onSubmit={handleCreateCourse}
-          onClose={() => setIsCreateOpen(false)}
+          onSubmit={handleSaveCourse}
+          onClose={() => {
+            setIsFormOpen(false);
+            setEditingCourse(null);
+          }}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deletingCourse)}
+        title="Delete course?"
+        description={
+          deletingCourse
+            ? `Are you sure you want to delete "${deletingCourse.name}" (${deletingCourse.code})? All enrolled records, assignments, groups, and acknowledgements for this course will be permanently removed.`
+            : ''
+        }
+        confirmLabel="Delete course"
+        cancelLabel="Cancel"
+        variant="danger"
+        isBusy={isBusy}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setDeletingCourse(null)}
+      />
     </div>
   );
 }
