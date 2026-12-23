@@ -16,9 +16,6 @@
   - *No group:* Displays the required prompt with a **Create or Join Group** button.
 - **Professor Tracking & Drill-Down:** Individual progress counts enrolled students (`submitted / enrolled`); Group progress counts groups (`submitted groups / total groups`). Clicking **View submissions** opens a responsive tracking drill-down.
 
-## Screenshots
-
-- _Placeholder — add desktop and mobile screenshots of `/professor`, `/student`, and group tracking after deploying with a live database._
 
 ## Tech Stack
 
@@ -57,14 +54,21 @@ PostgreSQL Database
 flowchart TD
   App["App (UIProvider + AuthProvider)"]
   App --> Auth["Auth (/login, /register)"]
-  App --> Prof["ProfessorDashboard (/professor)"]
-  App --> Stud["StudentDashboard (/student)"]
-  Prof --> PCourse["CourseCard"]
+  App --> Guard["ProtectedRoute + RoleRoute"]
+  Guard --> Prof["ProfessorCoursesPage (/professor)"]
+  Guard --> Stud["StudentCoursesPage (/student)"]
+
+  Prof --> PCourse["CourseCard (Edit / Delete)"]
+  Prof --> CModal["CreateCourseModal"]
   Prof --> PAssign["ProfessorCourseAssignmentsPage"]
+  PAssign --> Enroll["ManageEnrollmentsModal"]
+  PAssign --> AForm["CourseAssignmentFormModal"]
   PAssign --> Track["TrackingModal (Individual / Group)"]
+
   Stud --> SCourse["CourseCard"]
   Stud --> SAssign["StudentCourseAssignmentsPage"]
   SAssign --> Group["CourseGroupPanel (Create / Join / View)"]
+  SAssign --> Ack["ConfirmDialog (Individual / Group Ack)"]
 ```
 
 ## Folder Structure
