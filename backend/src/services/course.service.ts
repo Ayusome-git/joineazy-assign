@@ -1,0 +1,177 @@
+import { SubmissionType } from '@prisma/client';
+import { prisma } from '../config/prisma';
+import { AppError } from '../middleware/error.middleware';
+
+export async function getProfessorCourses(professorId: string) {
+  const courses = await prisma.course.findMany({
+    where: { professorId },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      professor: {
+        select: { id: true, name: true, email: true },
+      },
+      _count: {
+        select: {
+          enrollments: true,
+          assignments: true,
+          groups: true,
+        },
+      },
+    },
+  });
+
+  return courses.map((course) => ({
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    professor: course.professor,
+    studentCount: course._count.enrollments,
+    assignmentCount: course._count.assignments,
+    groupCount: course._count.groups,
+    createdAt: course.createdAt,
+  }));
+}
+
+export async function getProfessorCourseById(
+  professorId: string,
+  courseId: string
+) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      professor: {
+        select: { id: true, name: true, email: true },
+      },
+      _count: {
+        select: {
+          enrollments: true,
+          assignments: true,
+          groups: true,
+        },
+      },
+    },
+  });
+
+  if (!course) {
+    throw new AppError('Course not found.', 404);
+  }
+
+  if (course.professorId !== professorId) {
+    throw new AppError('You do not have access to this course.', 403);
+  }
+
+  return {
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    professor: course.professor,
+    studentCount: course._count.enrollments,
+    assignmentCount: course._count.assignments,
+    groupCount: course._count.groups,
+    createdAt: course.createdAt,
+  };
+}
+
+export async function getStudentCourses(studentId: string) {
+  const enrollments = await prisma.enrollment.findMany({
+    where: { studentId },
+    include: {
+      course: {
+        include: {
+          professor: {
+            select: { id: true, name: true, email: true },
+          },
+          assignments: {
+            select: {
+              id: true,
+              submissionType: true,
+              acknowledgements: {
+                where: { studentId },
+                select: { id: true },
+              },
+              groupAcknowledgements: {
+                where: {
+                  group: {
+                    members: {
+                      some: { studentId },
+                    },
+                  },
+                },
+                select: { id: true },
+              },
+            },
+          },
+          _count: {
+            select: {
+              assignments: true,
+              groups: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return enrollments.map(({ course }) => {
+    const pendingCount = course.assignments.filter((assignment) => {
+      if (assignment.submissionType === SubmissionType.INDIVIDUAL) {
+        return assignment.acknowledgements.length === 0;
+      }
+      return assignment.groupAcknowledgements.length === 0;
+    }).length;
+
+    return {
+      id: course.id,
+      name: course.name,
+      code: course.code,
+      semester: course.semester,
+      professor: course.professor,
+      assignmentCount: course._count.assignments,
+      pendingCount,
+      groupCount: course._count.groups,
+      createdAt: course.createdAt,
+    };
+  });
+}
+
+export async function getStudentCourseById(studentId: string, courseId: string) {
+  const enrollment = await prisma.enrollment.findUnique({
+    where: {
+      studentId_courseId: { studentId, courseId },
+    },
+    include: {
+      course: {
+        include: {
+          professor: {
+            select: { id: true, name: true, email: true },
+          },
+          _count: {
+            select: {
+              assignments: true,
+              groups: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!enrollment) {
+    throw new AppError('You are not enrolled in this course.', 403);
+  }
+
+  const { course } = enrollment;
+  return {
+    id: course.id,
+    name: course.name,
+    code: course.code,
+    semester: course.semester,
+    professor: course.professor,
+    assignmentCount: course._count.assignments,
+    groupCount: course._count.groups,
+    createdAt: course.createdAt,
+  };
+}
