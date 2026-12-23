@@ -2,164 +2,197 @@
 
 ## Overview
 
-**Joineazy Assign** is a responsive, frontend-only **Assignment & Review Dashboard** built with React, TypeScript, and Tailwind CSS. It supports two distinct roles—**Student** and **Admin / Professor**—with strict role-based data isolation, a two-step submission confirmation flow, real-time completion analytics, search/filter/sort controls, dark mode, and persistent `localStorage` state.
+**Joineazy Assign** is a full-stack **Student, Group & Assignment Management Dashboard** upgraded from the Round 1 frontend prototype into a real multi-user web application with **JWT authentication**, **role-based access control**, **course management**, **individual & group assignment workflows**, and **PostgreSQL persistence via Prisma ORM**.
 
-## Live Demo
+## Round 2 Features
 
-- **Live App:** https://joineazy-assign-omega.vercel.app/
+- **Real Authentication & RBAC:** Registration & login with `bcryptjs` password hashing, signed JWT sessions (`Authorization: Bearer <token>`), `/api/auth/me` verification on refresh, and protected routes (`/login`, `/register`, `/professor`, `/student`).
+- **Course Management:** Professors see only courses they teach; students see only courses they are enrolled in—enforced on the backend.
+- **Individual & Group Assignments:** Full assignment CRUD with **exact date & time deadlines** (`DateTime`), OneDrive links, and `INDIVIDUAL` / `GROUP` submission types.
+- **Course-Specific Groups:** Students can create a group (becoming leader) or join an existing group—enforced to **one group per student per course** at both API and PostgreSQL schema levels.
+- **Two-Step Acknowledgements:**
+  - *Individual:* Students confirm submission (`Yes, I have submitted` → `Confirm acknowledgement`), recording timestamp in PostgreSQL.
+  - *Group:* Only the **Group Leader** can acknowledge (`Yes, our group has submitted`), and every member immediately sees `Acknowledged by <Leader> on <date/time>`.
+  - *No group:* Displays the required prompt with a **Create or Join Group** button.
+- **Professor Tracking & Drill-Down:** Individual progress counts enrolled students (`submitted / enrolled`); Group progress counts groups (`submitted groups / total groups`). Clicking **View submissions** opens a responsive tracking drill-down.
 
-## Demo Video
+## Screenshots
 
-- **Walkthrough Video:** https://drive.google.com/file/d/18JKE3qlJCFMkh9zWQWlJ2BTbG_YgBif1/view?usp=drivesdk
-
-## Features
-
-### Student Features
-- **Strict Student Isolation:** Students only see assignments targeted to them (either All Students or specifically selected).
-- **Overview & Progress Tracking:** Displays total, submitted, pending, and overdue counts alongside an overall progress bar (`X of Y assignments submitted`).
-- **Two-Step Submission Confirmation:** Clicking **"Yes, I have submitted"** opens an accessible confirmation dialog; status only updates to **Submitted** (with a timestamp) after final confirmation.
-- **In-App Mock Submission:** Students can also submit directly via **"Submit here"** with a mock file attachment (filename saved locally), optional submission URL, and/or note—complete with its own two-step confirmation step.
-- **Edit & Unsubmit Before Due Date:** Submitted assignments that are still within their due date can be edited or unsubmitted (with confirmation). Past-due submissions are locked as **Completed**.
-- **External Drive Links:** Opens submission links safely in a new tab (`rel="noopener noreferrer"`) without prematurely marking the assignment submitted.
-- **Overdue Indicators:** Automatically highlights unsubmitted assignments past their due date as **Overdue** (submitted work is never marked overdue).
-
-### Admin / Professor Features
-- **Strict Creator Isolation:** Professors only see and manage assignments they created (`createdBy`).
-- **Create & Edit Assignments:** Modal form with inline validation for title, description, due date, Drive URL, and audience targeting (**All Students** or **Selected Students**).
-- **Register Students:** Add new student accounts directly from the Login screen or Admin dashboard (persisted in `localStorage` and automatically included in future **All Students** assignments).
-- **Safe Reassignment:** Editing assigned students preserves valid existing submissions for retained students, removes stale records for unassigned students, and initializes newly added students as `not-submitted`.
-- **Delete with Confirmation:** Removes the assignment and cleans up all associated submission records.
-- **Submission Review & Preview:** Click an assignment title or **View submissions** to inspect every assigned student's status, timestamp, and submitted details (filename, URL, note), with a downloadable `.txt` mock receipt.
-
-### Bonus Features
-- **Role-Protected Routing:** Separate `/login`, `/student`, and `/admin` routes with React Router and automatic role-based redirects, plus `vercel.json` SPA rewrites.
-- **Search, Filter & Sort:** Search by title or description, filter by status/completion **and** relative due date (`All due dates`, `Past due`, `Due in 7 days`, `Due later`), and sort by due date, title, or completion percentage.
-- **Dark Mode:** Class-based light/dark theme toggle persisted in `localStorage`.
-- **Loading, Error & Empty States:** Simulated async service delays (~240ms) with skeleton loaders, error banners with retry, toast notifications, and an application-level `ErrorBoundary`.
-- **Accessibility:** Semantic HTML, keyboard-accessible modals (`Escape` to close), `aria-label`s, `aria-invalid` form states, and icons paired with status labels.
+- _Placeholder — add desktop and mobile screenshots of `/professor`, `/student`, and group tracking after deploying with a live database._
 
 ## Tech Stack
 
-- **Framework:** React 19 + TypeScript
-- **Routing:** React Router DOM
-- **Build Tool:** Vite
-- **Styling:** Tailwind CSS v4
-- **Icons:** Lucide React
-- **Testing:** Vitest + React Testing Library + jsdom
+### Frontend (`/frontend`)
+- React 19 + TypeScript
+- Vite
+- Tailwind CSS v4
+- React Router DOM
+- Axios (with JWT request interceptor & 401 handler)
+- Lucide React
+- Vitest + React Testing Library
 
-## Getting Started
+### Backend (`/backend`)
+- Node.js + Express.js + TypeScript
+- Prisma ORM
+- PostgreSQL
+- `jsonwebtoken` (JWT) + `bcryptjs`
+- Zod request validation
+- CORS + `dotenv`
 
-```bash
-git clone https://github.com/Ayusome-git/joineazy-assign
-cd joineazy-assign
-npm install
-npm run dev
+## Architecture
+
+```text
+Frontend (/frontend — React + Vite + Axios)
+              │
+              │  REST API (Authorization: Bearer <jwt>)
+              ▼
+Backend (/backend — Express + TypeScript + RBAC Middleware)
+              │
+              │  Prisma ORM
+              ▼
+PostgreSQL Database
 ```
 
-Open the local URL printed by Vite (typically `http://localhost:5173`).
-
-## Seeded Accounts
-
-Authentication is mocked on the frontend for evaluation—no password is required. Pick a role tab (**Student** or **Professor**) and select any seeded account:
-
-### Professors (Admin)
-| Name | Email | ID |
-| --- | --- | --- |
-| Professor A | `prof.a@joineazy.edu` | `admin-1` |
-| Professor B | `prof.b@joineazy.edu` | `admin-2` |
-
-### Students
-| Name | Email | ID |
-| --- | --- | --- |
-| Aarav Sharma | `aarav.sharma@joineazy.edu` | `student-1` |
-| Ananya Singh | `ananya.singh@joineazy.edu` | `student-2` |
-| Rohan Verma | `rohan.verma@joineazy.edu` | `student-3` |
-| Priya Das | `priya.das@joineazy.edu` | `student-4` |
-| Neha Gupta | `neha.gupta@joineazy.edu` | `student-5` |
+```mermaid
+flowchart TD
+  App["App (UIProvider + AuthProvider)"]
+  App --> Auth["Auth (/login, /register)"]
+  App --> Prof["ProfessorDashboard (/professor)"]
+  App --> Stud["StudentDashboard (/student)"]
+  Prof --> PCourse["CourseCard"]
+  Prof --> PAssign["ProfessorCourseAssignmentsPage"]
+  PAssign --> Track["TrackingModal (Individual / Group)"]
+  Stud --> SCourse["CourseCard"]
+  Stud --> SAssign["StudentCourseAssignmentsPage"]
+  SAssign --> Group["CourseGroupPanel (Create / Join / View)"]
+```
 
 ## Folder Structure
 
 ```text
 joineazy-assign/
-├── src/
-│   ├── components/
-│   │   ├── assignments/  # StudentAssignmentCard, AdminAssignmentCard, AssignmentFormModal, StudentStatusListModal, FilterControls
-│   │   ├── common/       # ConfirmDialog, EmptyState, ErrorBoundary, LoadingState, ProgressBar, SearchInput, StatusBadge, ThemeToggle, Toast
-│   │   └── layout/       # AppLayout (responsive sidebar, mobile drawer, header)
-│   ├── context/
-│   │   └── AppContext.tsx
-│   ├── data/
-│   │   └── seedData.ts
-│   ├── pages/
-│   │   ├── LoginPage.tsx
-│   │   ├── StudentDashboard.tsx
-│   │   └── AdminDashboard.tsx
-│   ├── services/
-│   │   └── storage.ts
-│   ├── test/
-│   │   └── setup.ts
-│   ├── types/
-│   │   └── index.ts
-│   ├── utils/
-│   │   ├── assignmentUtils.ts
-│   │   └── dateUtils.ts
-│   ├── App.tsx
-│   ├── index.css
-│   └── main.tsx
-├── vitest.config.ts
-└── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── assignments/  # CourseAssignmentFormModal, TrackingModal
+│   │   │   ├── common/       # ConfirmDialog, EmptyState, ErrorBoundary, LoadingState, ProgressBar, SearchInput, StatusBadge, ThemeToggle, Toast
+│   │   │   ├── courses/      # CourseCard
+│   │   │   ├── groups/       # CourseGroupPanel
+│   │   │   └── layout/       # AppLayout
+│   │   ├── context/          # AuthContext, UIContext
+│   │   ├── hooks/            # useAuth, useUI
+│   │   ├── pages/            # LoginPage, RegisterPage, ProfessorCoursesPage, ProfessorCourseAssignmentsPage, StudentCoursesPage, StudentCourseAssignmentsPage
+│   │   ├── routes/           # ProtectedRoute, RoleRoute
+│   │   ├── services/         # api.ts, auth.service.ts, course.service.ts, assignment.service.ts, group.service.ts
+│   │   ├── types/
+│   │   └── utils/            # dateUtils.ts (+ tests)
+│   ├── .env.example
+│   ├── vercel.json
+│   └── package.json
+├── backend/
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── seed.ts
+│   ├── src/
+│   │   ├── config/           # env.ts, prisma.ts
+│   │   ├── controllers/      # auth, course, assignment, acknowledgement, group
+│   │   ├── middleware/       # auth, role, error
+│   │   ├── routes/           # auth, course, assignment, group
+│   │   ├── services/         # auth, course, assignment, group
+│   │   ├── types/
+│   │   ├── utils/            # jwt.ts, asyncHandler.ts
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── .env.example
+│   ├── tsconfig.json
+│   └── package.json
+├── .gitignore
+└── README.md
 ```
 
-## Component Architecture
+## Environment Variables
 
-- **`AppProvider` (`src/context/AppContext.tsx`):** Centralizes user session, assignments, submissions, theme, loading/mutation flags, errors, and toast notifications.
-- **`LoginPage`:** Role-tabbed account selector for switching between Student and Professor personas.
-- **`AppLayout`:** Responsive shell with a fixed desktop sidebar, collapsible mobile drawer, sticky header, and global error/toast feedback.
-- **`StudentDashboard` & `StudentAssignmentCard`:** Filtered view of student-assigned work, progress bar, and two-step submission `ConfirmDialog`.
-- **`AdminDashboard` & `AdminAssignmentCard`:** Creator-isolated view with aggregate stats, `AssignmentFormModal` (create/edit), `ConfirmDialog` (delete), and `StudentStatusListModal` (per-student review).
+### Backend (`backend/.env`)
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/joineazy_assign?schema=public"
+JWT_SECRET="replace-with-a-long-random-secret"
+PORT=3000
+FRONTEND_URL="http://localhost:5173"
+```
 
-## Data Persistence
+### Frontend (`frontend/.env`)
+```env
+VITE_API_URL=http://localhost:3000/api
+```
 
-All state is persisted locally in the browser via `src/services/storage.ts`:
-- `joineazy_assign_data_v1`: Assignments and submissions. Seeded once on first load; corrupted or missing data gracefully falls back to initial seed data.
-- `joineazy_assign_users_v1`: Seeded professors/students plus any newly registered students.
-- `joineazy_assign_user_v1`: Active user ID so page refreshes preserve the session.
-- `joineazy_assign_theme_v1`: Light/dark theme preference.
+Never commit `.env` files. Only `.env.example` templates are tracked in Git.
 
-Service functions (`fetchAppData`, `createAssignmentApi`, `updateAssignmentApi`, `deleteAssignmentApi`, `submitAssignmentApi`) simulate asynchronous network latency (~240ms) so loading skeletons and mutation states behave realistically.
+## Setup
 
-## Key Design Decisions
-
-1. **Separated `Assignment` and `Submission` Models:** Keeping submissions in a normalized list keyed by `(assignmentId, studentId)` rather than nesting them inside `Assignment` makes partial updates, audience reassignment, and deletion cleanup straightforward.
-2. **Local Date Parsing (`parseLocalDate`):** Dates are stored as `YYYY-MM-DD` and parsed explicitly into local `Date(year, month - 1, day)` instances to prevent UTC-to-local timezone shifts when checking overdue status.
-3. **Pure Business Logic Utilities:** Isolation filters, overdue checks, and progress calculations live in `src/utils/` so they can be unit-tested independently of React components.
-
-## Testing
-
-Run the Vitest suite:
-
+### 1. Backend
 ```bash
-npm test
+cd backend
+npm install
+cp .env.example .env   # then set your DATABASE_URL and JWT_SECRET
+npx prisma generate
+npx prisma migrate dev --name init
+npm run prisma:seed
+npm run dev
 ```
 
-Tests cover overdue logic, student/admin data isolation, progress calculations, and the two-step student submission confirmation flow.
-
-## Build
-
+### 2. Frontend
 ```bash
-npm run build
+cd frontend
+npm install
+cp .env.example .env   # verify VITE_API_URL points to your backend
+npm run dev
 ```
+
+### Production Builds & Checks
+```bash
+cd backend && npm run build
+cd ../frontend && npm run lint && npm test && npm run build
+```
+
+## Demo Accounts
+
+All seeded accounts share the demo password: **`Password@123`** (stored as bcrypt hashes in PostgreSQL).
+
+| Role | Name | Email |
+| --- | --- | --- |
+| Professor | Dr. Arvind Mehta | `professor1@joineazy.demo` |
+| Professor | Prof. Sunita Rao | `professor2@joineazy.demo` |
+| Student | Aarav Sharma | `student1@joineazy.demo` |
+| Student | Ananya Singh | `student2@joineazy.demo` |
+| Student | Rohan Verma | `student3@joineazy.demo` |
+| Student | Priya Das | `student4@joineazy.demo` |
+| Student | Neha Gupta | `student5@joineazy.demo` |
+
+## Database Design
+
+- **`User`** — Accounts with `Role` (`STUDENT` | `PROFESSOR`) and hashed `passwordHash`.
+- **`Course`** — Taught by a single `professorId`; linked to enrollments, assignments, and groups.
+- **`Enrollment`** — Join table (`@@unique([studentId, courseId])`) controlling student course visibility.
+- **`Assignment`** — Belongs to a course and creator, with `DateTime` `deadline`, `oneDriveLink`, and `SubmissionType` (`INDIVIDUAL` | `GROUP`).
+- **`Group` & `GroupMember`** — Course-scoped groups with `leaderId`; `@@unique([courseId, studentId])` on `GroupMember` guarantees one group per student per course.
+- **`AssignmentAcknowledgement`** — Individual acknowledgements (`@@unique([assignmentId, studentId])`).
+- **`GroupAssignmentAcknowledgement`** — Group acknowledgements (`@@unique([assignmentId, groupId])`), creatable only by the group leader.
+
+## Security
+
+- **Password hashing:** `bcryptjs` with salt rounds `10`; plain-text passwords are never stored or returned.
+- **JWT authentication:** Minimal payload `{ userId, role }` verified via `authenticate` middleware.
+- **Server-side RBAC & ownership:** Every protected endpoint checks role (`requireRole`), course ownership (`professorId === userId`), enrollment (`Enrollment` lookup), and group leadership (`leaderId === userId`).
 
 ## Deployment
 
-This project is a static Vite SPA and requires **zero environment variables**. Deploy directly to **Vercel**:
-1. Push the repository to GitHub.
-2. Import the repository in Vercel (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
-3. Deploy.
+- **Frontend (Vercel):** Set Root Directory to `frontend`, Framework Preset **Vite**, Build Command `npm run build`, Output Directory `dist`, and environment variable `VITE_API_URL` pointing to your deployed backend `/api`.
+- **Backend (Render / Railway):** Set Root Directory to `backend`, Build Command `npm install && npx prisma generate && npm run build`, Start Command `npx prisma migrate deploy && npm start`, and configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL`.
 
 ## Future Improvements
 
-- Real backend API & JWT/OAuth authentication.
-- File upload integration directly with Google Drive API.
-- Email/push reminders for upcoming or overdue deadlines.
-- CSV export of student submission reports for professors.
+- Refresh token rotation & HTTP-only cookie sessions
+- Email verification and password reset flow
+- Professor course creation & enrollment management UI
+- Group invitations / leader transfer controls
+- Direct OneDrive API integration for automated file verification
