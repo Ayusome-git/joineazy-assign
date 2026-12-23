@@ -2,8 +2,11 @@ import axios from 'axios';
 
 export const TOKEN_STORAGE_KEY = 'joineazy_auth_token';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3000/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api')
+  .trim()
+  .replace(/\/+$/, '');
+
+const API_BASE_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 let unauthorizedHandler: (() => void) | null = null;
 
