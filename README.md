@@ -4,6 +4,39 @@
 
 **Joineazy Assign** is a full-stack **Student, Group & Assignment Management Dashboard** upgraded from the Round 1 frontend prototype into a real multi-user web application with **JWT authentication**, **role-based access control**, **course management**, **individual & group assignment workflows**, and **PostgreSQL persistence via Prisma ORM**.
 
+## Live Demo
+
+- **Frontend (Vercel):** https://joineazy-assign-omega.vercel.app
+
+## Video Demonstration
+
+- **Demo Video (3–5 min):** https://drive.google.com/file/d/10YRmMd-Kj-WERbvvkmp9wiuuK73qdAj_/view?usp=drive_link
+
+## Screenshots
+
+### Authentication
+| Login | Register |
+| --- | --- |
+| ![Login page](./docs/screenshots/01-login.png) | ![Register page](./docs/screenshots/02-register.png) |
+
+### Student Flow
+| My Courses | Group Panel & Filters |
+| --- | --- |
+| ![Student courses](./docs/screenshots/03-student-courses.png) | ![Student group panel](./docs/screenshots/04-student-group-panel.png) |
+
+| Individual & Group Assignments | Group Acknowledgement Confirmation |
+| --- | --- |
+| ![Student assignments](./docs/screenshots/05-student-assignments.png) | ![Confirm group submission](./docs/screenshots/06-student-group-confirm.png) |
+
+### Professor Flow
+| My Courses (Create / Edit / Delete) | Course Assignments & Progress |
+| --- | --- |
+| ![Professor courses](./docs/screenshots/07-professor-courses.png) | ![Professor assignments](./docs/screenshots/08-professor-assignments.png) |
+
+| Manage Students (Search & Bulk Enroll) | Create Assignment Modal |
+| --- | --- |
+| ![Manage students modal](./docs/screenshots/09-professor-manage-students.png) | ![Create assignment modal](./docs/screenshots/10-professor-create-assignment.png) |
+
 ## Round 2 Features
 
 - **Real Authentication & RBAC:** Registration & login with `bcryptjs` password hashing, signed JWT sessions (`Authorization: Bearer <token>`), `/api/auth/me` verification on refresh, and protected routes (`/login`, `/register`, `/professor`, `/student`).
