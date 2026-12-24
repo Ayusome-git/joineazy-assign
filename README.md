@@ -10,7 +10,7 @@
 
 ## Video Demonstration
 
-- **Demo Video (3–5 min):** https://drive.google.com/file/d/10YRmMd-Kj-WERbvvkmp9wiuuK73qdAj_/view?usp=drive_link
+- **Demo Video:** https://drive.google.com/file/d/10YRmMd-Kj-WERbvvkmp9wiuuK73qdAj_/view?usp=drive_link
 
 ## Screenshots
 
