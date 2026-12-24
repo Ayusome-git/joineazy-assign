@@ -6,7 +6,7 @@
 
 ## Live Demo
 
-- **Frontend (Vercel):** https://joineazy-assign-omega.vercel.app
+- **Live Link:** https://joineazy-assign-omega.vercel.app
 
 ## Video Demonstration
 
