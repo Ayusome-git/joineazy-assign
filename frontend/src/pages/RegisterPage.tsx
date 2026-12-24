@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { ThemeToggle } from '../components/common/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
 import { useUI } from '../hooks/useUI';
@@ -16,6 +17,8 @@ export function RegisterPage() {
   const [role, setRole] = useState<Role>('STUDENT');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -96,7 +99,7 @@ export function RegisterPage() {
                 htmlFor="reg-name"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Full name
+                Full name <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
                 id="reg-name"
@@ -117,7 +120,7 @@ export function RegisterPage() {
                 htmlFor="reg-email"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Email
+                Email <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
                 id="reg-email"
@@ -138,7 +141,7 @@ export function RegisterPage() {
                 htmlFor="reg-role"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Role
+                Role <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <select
                 id="reg-role"
@@ -157,20 +160,34 @@ export function RegisterPage() {
                   htmlFor="reg-password"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  Password
+                  Password <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
-                <input
-                  id="reg-password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder="Min 8 characters"
-                  className={inputClass}
-                />
+                <div className="relative">
+                  <input
+                    id="reg-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setError(null);
+                    }}
+                    placeholder="Min 8 characters"
+                    className={`${inputClass} pr-10`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div>
@@ -178,20 +195,38 @@ export function RegisterPage() {
                   htmlFor="reg-confirm-password"
                   className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  Confirm password
+                  Confirm password <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
-                <input
-                  id="reg-confirm-password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPassword(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder="Repeat password"
-                  className={inputClass}
-                />
+                <div className="relative">
+                  <input
+                    id="reg-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      setError(null);
+                    }}
+                    placeholder="Repeat password"
+                    className={`${inputClass} pr-10`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
 

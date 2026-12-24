@@ -105,7 +105,7 @@ export function CreateCourseModal({
               htmlFor="course-name"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
-              Course name
+              Course name <span className="text-red-500" aria-hidden="true">*</span>
             </label>
             <input
               id="course-name"
@@ -127,7 +127,7 @@ export function CreateCourseModal({
                 htmlFor="course-code"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Course code
+                Course code <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
                 id="course-code"

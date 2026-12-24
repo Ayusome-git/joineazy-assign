@@ -142,7 +142,7 @@ export function CourseAssignmentFormModal({
               htmlFor="assignment-title"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
-              Title
+              Title <span className="text-red-500" aria-hidden="true">*</span>
             </label>
             <input
               id="assignment-title"
@@ -168,7 +168,7 @@ export function CourseAssignmentFormModal({
               htmlFor="assignment-desc"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
-              Description
+              Description <span className="text-red-500" aria-hidden="true">*</span>
             </label>
             <textarea
               id="assignment-desc"
@@ -195,7 +195,7 @@ export function CourseAssignmentFormModal({
                 htmlFor="assignment-deadline"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Deadline (date &amp; time)
+                Deadline (date &amp; time) <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <input
                 id="assignment-deadline"
@@ -220,7 +220,7 @@ export function CourseAssignmentFormModal({
                 htmlFor="assignment-type"
                 className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
               >
-                Submission Type
+                Submission Type <span className="text-red-500" aria-hidden="true">*</span>
               </label>
               <select
                 id="assignment-type"
@@ -241,7 +241,7 @@ export function CourseAssignmentFormModal({
               htmlFor="assignment-onedrive"
               className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
-              OneDrive Link
+              OneDrive Link <span className="text-red-500" aria-hidden="true">*</span>
             </label>
             <input
               id="assignment-onedrive"

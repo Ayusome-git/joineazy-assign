@@ -114,12 +114,15 @@ export function CourseGroupPanel({
 
       <form
         onSubmit={(e) => void handleCreate(e)}
-        className="flex flex-col sm:flex-row gap-2.5"
+        className="space-y-1.5"
       >
-        <div className="flex-1">
-          <label htmlFor="new-group-name" className="sr-only">
-            Group Name
-          </label>
+        <label
+          htmlFor="new-group-name"
+          className="block text-sm font-medium text-slate-700 dark:text-slate-300"
+        >
+          Group Name <span className="text-red-500" aria-hidden="true">*</span>
+        </label>
+        <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             id="new-group-name"
             type="text"
@@ -129,16 +132,16 @@ export function CourseGroupPanel({
               setError(null);
             }}
             placeholder="Enter new group name (e.g., Group Gamma)"
-            className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+            className="flex-1 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
           />
+          <button
+            type="submit"
+            disabled={isBusy}
+            className="rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
+          >
+            Create group
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={isBusy}
-          className="rounded-md bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-4 py-2 text-sm font-medium text-white cursor-pointer shrink-0"
-        >
-          Create group
-        </button>
       </form>
 
       {error && (
