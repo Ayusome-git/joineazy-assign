@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShellSkeleton } from './components/common/AppShellSkeleton';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AppLayout } from './components/layout/AppLayout';
 import { AuthProvider } from './context/AuthContext';
@@ -17,13 +18,7 @@ function HomeRedirect() {
   const { user, isInitializing } = useAuth();
 
   if (isInitializing) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Loading...
-        </p>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (!user) return <Navigate to="/login" replace />;
@@ -39,13 +34,7 @@ function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   const { user, isInitializing } = useAuth();
 
   if (isInitializing) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Loading...
-        </p>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
   if (user) {
