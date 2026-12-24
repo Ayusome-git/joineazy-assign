@@ -52,23 +52,34 @@ PostgreSQL Database
 
 ```mermaid
 flowchart TD
-  App["App (UIProvider + AuthProvider)"]
-  App --> Auth["Auth (/login, /register)"]
-  App --> Guard["ProtectedRoute + RoleRoute"]
-  Guard --> Prof["ProfessorCoursesPage (/professor)"]
-  Guard --> Stud["StudentCoursesPage (/student)"]
+  Start(["User opens Joineazy Assign"]) --> AuthCheck{"Has valid JWT?"}
+  AuthCheck -- No --> Auth["Login or Register<br/>(pick Student / Professor)"]
+  Auth --> RoleCheck{"User role?"}
+  AuthCheck -- Yes --> RoleCheck
 
-  Prof --> PCourse["CourseCard (Edit / Delete)"]
-  Prof --> CModal["CreateCourseModal"]
-  Prof --> PAssign["ProfessorCourseAssignmentsPage"]
-  PAssign --> Enroll["ManageEnrollmentsModal"]
-  PAssign --> AForm["CourseAssignmentFormModal"]
-  PAssign --> Track["TrackingModal (Individual / Group)"]
+  subgraph Professor["Professor Flow (/professor)"]
+    direction TB
+    PCourses["My Courses<br/>(Create / Edit / Delete)"] --> POpen["Open a Course"]
+    POpen --> PEnroll["Manage Students<br/>(Search / Bulk Enroll / Remove)"]
+    POpen --> PAssign["Create / Edit / Delete<br/>Individual or Group Assignment"]
+    PAssign --> PTrack["View Submissions<br/>(Progress Bar & Drill-Down)"]
+  end
 
-  Stud --> SCourse["CourseCard"]
-  Stud --> SAssign["StudentCourseAssignmentsPage"]
-  SAssign --> Group["CourseGroupPanel (Create / Join / View)"]
-  SAssign --> Ack["ConfirmDialog (Individual / Group Ack)"]
+  subgraph Student["Student Flow (/student)"]
+    direction TB
+    SCourses["My Enrolled Courses"] --> SOpen["Open a Course"]
+    SOpen --> SType{"Assignment type?"}
+    SType -- Individual --> SInd["Open OneDrive Link →<br/>Yes, I have submitted → Confirm"]
+    SType -- Group --> SGrpCheck{"In a course group?"}
+    SGrpCheck -- No --> SGrpJoin["Create or Join a Group"]
+    SGrpJoin --> SLeaderCheck{"Group leader?"}
+    SGrpCheck -- Yes --> SLeaderCheck
+    SLeaderCheck -- Yes --> SGrpAck["Yes, our group has submitted → Confirm<br/>(applies to all members)"]
+    SLeaderCheck -- No --> SWait["Waiting for leader<br/>(sees acknowledgement once done)"]
+  end
+
+  RoleCheck -- PROFESSOR --> PCourses
+  RoleCheck -- STUDENT --> SCourses
 ```
 
 ## Folder Structure
@@ -191,7 +202,7 @@ All seeded accounts share the demo password: **`Password@123`** (stored as bcryp
 ## Deployment
 
 - **Frontend (Vercel):** Set Root Directory to `frontend`, Framework Preset **Vite**, Build Command `npm run build`, Output Directory `dist`, and environment variable `VITE_API_URL` pointing to your deployed backend `/api`.
-- **Backend (Render / Railway):** Set Root Directory to `backend`, Build Command `npm install && npx prisma generate && npm run build`, Start Command `npx prisma migrate deploy && npm start`, and configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL`.
+- **Backend (Render):** Set Root Directory to `backend`, Build Command `npm install && npx prisma generate && npm run build`, Start Command `npx prisma migrate deploy && npm start`, and configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL`.
 
 ## Future Improvements
 
